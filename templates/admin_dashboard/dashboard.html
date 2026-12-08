@@ -1,0 +1,456 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+{% load humanize %}
+
+{% block title %}Executive Overview{% endblock %}
+{% block page_title %}Executive Analytics & Command Center{% endblock %}
+
+{% block extra_css %}
+<style>
+  .metric-card.has-pending {
+    border-color: rgba(245, 158, 11, 0.5) !important;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), #111827) !important;
+  }
+  .metric-card.has-pending .metric-value {
+    color: #F59E0B !important;
+  }
+</style>
+{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'admin_dashboard:event_create' %}" class="btn btn-primary btn-sm">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span>Create Event</span>
+  </a>
+  <a href="{% url 'admin_dashboard:user_create' %}" class="btn btn-secondary btn-sm">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+      <circle cx="8.5" cy="7" r="4"></circle>
+      <line x1="20" y1="8" x2="20" y2="14"></line>
+      <line x1="23" y1="11" x2="17" y2="11"></line>
+    </svg>
+    <span>Add User</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<!-- Metrics Grid (8 Dynamic Live Cards) -->
+<div class="metrics-grid">
+  <!-- Total Users -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-title">Total Users</span>
+      <div class="metric-icon-box" style="background: rgba(99, 102, 241, 0.15); color: #818CF8;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+        </svg>
+      </div>
+    </div>
+    <div class="metric-value">{{ stats.total_users|intcomma }}</div>
+    <div class="metric-trend text-secondary font-medium text-xs">
+      <a href="{% url 'admin_dashboard:users_list' %}" style="color: #818CF8; text-decoration: none;">Manage all users →</a>
+    </div>
+  </div>
+
+  <!-- Total Events -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-title">Total Events</span>
+      <div class="metric-icon-box" style="background: rgba(16, 185, 129, 0.15); color: #10B981;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+        </svg>
+      </div>
+    </div>
+    <div class="metric-value">{{ stats.total_events|intcomma }}</div>
+    <div class="metric-trend text-secondary font-medium text-xs">
+      <span style="color: #10B981;">{{ stats.upcoming_events }} Upcoming</span> • <span style="color: var(--text-muted);">{{ stats.past_events }} Past</span>
+    </div>
+  </div>
+
+  <!-- Pending Approvals -->
+  <div class="metric-card {% if stats.pending_events > 0 %}has-pending{% endif %}">
+    <div class="metric-header">
+      <span class="metric-title">Pending Approvals</span>
+      <div class="metric-icon-box" style="background: rgba(245, 158, 11, 0.15); color: #F59E0B;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+    </div>
+    <div class="metric-value">
+      {{ stats.pending_events|intcomma }}
+    </div>
+    <div class="metric-trend text-secondary font-medium text-xs">
+      <a href="{% url 'admin_dashboard:event_approvals' %}" style="color: #F59E0B; text-decoration: none; font-weight: 700;">Review Queue →</a>
+    </div>
+  </div>
+
+  <!-- Total Bookings -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-title">Total Orders</span>
+      <div class="metric-icon-box" style="background: rgba(6, 182, 212, 0.15); color: #06B6D4;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+      </div>
+    </div>
+    <div class="metric-value">{{ stats.total_bookings|intcomma }}</div>
+    <div class="metric-trend text-secondary font-medium text-xs">
+      <a href="{% url 'admin_dashboard:bookings_list' %}" style="color: #06B6D4; text-decoration: none;">View orders & passes →</a>
+    </div>
+  </div>
+
+  <!-- Gross Revenue -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-title">Gross Revenue</span>
+      <div class="metric-icon-box" style="background: rgba(245, 158, 11, 0.15); color: #F59E0B;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+      </div>
+    </div>
+    <div class="metric-value">${{ stats.total_revenue|intcomma }}</div>
+    <div class="metric-trend text-secondary font-medium text-xs">
+      <span style="color: #F59E0B;">Verified transactions</span>
+    </div>
+  </div>
+
+  <!-- Total Seats Inventory -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-title">Seats Inventory</span>
+      <div class="metric-icon-box" style="background: rgba(139, 92, 246, 0.15); color: #A78BFA;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M9 12h6"></path>
+        </svg>
+      </div>
+    </div>
+    <div class="metric-value">{{ stats.total_seats|intcomma }}</div>
+    <div class="metric-trend text-secondary font-medium text-xs">
+      <span style="color: #10B981;">🟢 {{ stats.available_seats|intcomma }} Avail</span> • <span style="color: #EF4444;">🔴 {{ stats.booked_seats|intcomma }} Booked</span>
+    </div>
+  </div>
+
+  <!-- Total Reviews -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-title">Total Reviews</span>
+      <div class="metric-icon-box" style="background: rgba(236, 72, 153, 0.15); color: #F472B6;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+      </div>
+    </div>
+    <div class="metric-value">{{ stats.total_reviews|intcomma }}</div>
+    <div class="metric-trend text-secondary font-medium text-xs">
+      <a href="{% url 'admin_dashboard:reviews_list' %}" style="color: #F472B6; text-decoration: none;">Moderate ratings →</a>
+    </div>
+  </div>
+
+  <!-- Average Rating -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-title">Average Rating</span>
+      <div class="metric-icon-box" style="background: rgba(251, 191, 36, 0.15); color: #FBBF24;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+      </div>
+    </div>
+    <div class="metric-value">⭐ {{ stats.avg_rating }} / 5.0</div>
+    <div class="metric-trend text-secondary font-medium text-xs">
+      <span style="color: #FBBF24;">Platform satisfaction</span>
+    </div>
+  </div>
+
+  <!-- Contact Inquiries -->
+  <div class="metric-card">
+    <div class="metric-header">
+      <span class="metric-title">Contact Inquiries</span>
+      <div class="metric-icon-box" style="background: rgba(59, 130, 246, 0.15); color: #60A5FA;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+          <polyline points="22,6 12,13 2,6"></polyline>
+        </svg>
+      </div>
+    </div>
+    <div class="metric-value">
+      {{ stats.total_messages|intcomma }}
+      {% if stats.unread_messages > 0 %}
+        <span style="font-size: 0.75rem; color: #EF4444; font-weight: 700; margin-left: 4px;">({{ stats.unread_messages }} new)</span>
+      {% endif %}
+    </div>
+    <div class="metric-trend text-secondary font-medium text-xs">
+      <a href="{% url 'admin_dashboard:contact_messages_list' %}" style="color: #60A5FA; text-decoration: none;">View inquiries →</a>
+    </div>
+  </div>
+</div>
+
+{% if pending_approval_events %}
+<!-- Priority Event Approvals Queue -->
+<div class="mt-4 mb-4">
+  <div class="section-header mb-3" style="display: flex; align-items: center; justify-content: space-between;">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #F59E0B; box-shadow: 0 0 10px #F59E0B;"></span>
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: #FFF; margin: 0;">Pending Event Approvals Required</h3>
+      <span class="badge badge-warning" style="font-weight: 700;">{{ pending_approval_events|length }} Awaiting Review</span>
+    </div>
+    <a href="{% url 'admin_dashboard:event_approvals' %}" class="btn btn-outline btn-sm" style="font-size: 0.75rem;">Full Review Queue →</a>
+  </div>
+
+  <div class="admin-table-container">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Event Title</th>
+          <th>Organizer</th>
+          <th>Venue & Category</th>
+          <th>Event Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in pending_approval_events %}
+          <tr>
+            <td>
+              <div style="font-weight: 700; color: #FFF;">{{ ev.title }}</div>
+              <div style="font-size: 0.75rem; color: #94A3B8;">/events/{{ ev.slug }}/</div>
+            </td>
+            <td>
+              <div style="font-weight: 600; color: #FFF;">{{ ev.organizer.get_display_name }}</div>
+              <div style="font-size: 0.75rem; color: #94A3B8;">{{ ev.organizer.email }}</div>
+            </td>
+            <td>
+              <div style="font-weight: 600; color: #CBD5E1;">{{ ev.venue.name }}</div>
+              <div style="font-size: 0.75rem; color: #818CF8;">{{ ev.category.name }}</div>
+            </td>
+            <td>
+              <div style="color: #FFF;">{{ ev.event_date|date:"M d, Y" }}</div>
+              <div style="font-size: 0.75rem; color: #94A3B8;">{{ ev.event_date|time:"H:i" }}</div>
+            </td>
+            <td>
+              <span class="badge badge-warning">Awaiting Approval</span>
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.4rem; align-items: center;">
+                <form method="POST" action="{% url 'admin_dashboard:event_approve' event_id=ev.id %}" style="display: inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="admin-btn-action" style="background: rgba(16, 185, 129, 0.2); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.4); cursor: pointer;">
+                    ✓ Approve
+                  </button>
+                </form>
+                <form method="POST" action="{% url 'admin_dashboard:event_reject' event_id=ev.id %}" style="display: inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="admin-btn-action btn-action-delete" style="cursor: pointer;">
+                    ✕ Reject
+                  </button>
+                </form>
+                <a href="{% url 'admin_dashboard:event_detail' event_id=ev.id %}" class="admin-btn-action btn-action-view">Inspect</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Event-wise Inventory, Seat Availability & Bookings Table -->
+<div class="mt-4 mb-4">
+  <div class="section-header mb-3" style="display: flex; align-items: center; justify-content: space-between;">
+    <div>
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: #FFF; margin: 0;">Event Inventory, Seat Availability & Revenue</h3>
+      <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">Real-time event-specific seat allocation, booking status, and financial performance</p>
+    </div>
+    <a href="{% url 'admin_dashboard:events_list' %}" class="btn btn-outline btn-sm" style="font-size: 0.75rem;">Manage All Events</a>
+  </div>
+
+  <div class="admin-table-container">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Schedule</th>
+          <th>Total Seats</th>
+          <th>Available</th>
+          <th>Booked</th>
+          <th>Orders</th>
+          <th>Revenue</th>
+          <th>Quick Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in event_breakdown %}
+          <tr>
+            <td>
+              <div style="font-weight: 700; color: #FFF;">{{ item.event.title|truncatechars:32 }}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">{{ item.event.venue.name }} • {{ item.event.category.name }}</div>
+            </td>
+            <td>
+              <div>{{ item.event.event_date|date:"M d, Y" }}</div>
+              <span class="badge {% if item.is_upcoming %}badge-success{% else %}badge-secondary{% endif %}" style="font-size: 0.65rem; padding: 2px 6px;">
+                {% if item.is_upcoming %}Upcoming{% else %}Past Event{% endif %}
+              </span>
+            </td>
+            <td style="font-weight: 700; color: #FFF;">{{ item.total_seats }}</td>
+            <td>
+              <span style="color: #10B981; font-weight: 700;">🟢 {{ item.avail_seats }}</span>
+            </td>
+            <td>
+              <span style="color: #EF4444; font-weight: 700;">🔴 {{ item.booked_seats }}</span>
+            </td>
+            <td style="font-weight: 600; color: #FFF;">{{ item.bookings_count }}</td>
+            <td style="font-weight: 700; color: var(--accent-cyan, #06B6D4);">${{ item.revenue }}</td>
+            <td>
+              <div style="display: flex; gap: 0.35rem;">
+                <a href="{% url 'admin_dashboard:event_detail' event_id=item.event.id %}" class="admin-btn-action btn-action-view" title="Event & Seat Details">Details</a>
+                <a href="{% url 'seating:select_seats' slug=item.event.slug %}" target="_blank" class="admin-btn-action" style="background: rgba(99, 102, 241, 0.15); color: #818CF8;" title="Open Live Seat Map">Seat Map ↗</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-4 text-muted">No events currently recorded.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Two-Column Activity Feeds -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+  <!-- Left: Recent Confirmed Bookings Table -->
+  <div>
+    <div class="section-header mb-3" style="display: flex; align-items: center; justify-content: space-between;">
+      <h3 style="font-size: 1.1rem; font-weight: 800; color: #FFF; margin: 0;">Recent Confirmed Bookings</h3>
+      <a href="{% url 'admin_dashboard:bookings_list' %}" class="btn btn-outline btn-sm" style="font-size: 0.75rem;">View All Orders</a>
+    </div>
+
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Order Ref</th>
+            <th>Customer</th>
+            <th>Event</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in recent_bookings %}
+            <tr>
+              <td>
+                <span style="font-family: monospace; font-weight: 700; color: var(--accent-cyan, #06B6D4);">#{{ b.booking_reference }}</span>
+              </td>
+              <td>
+                <div style="font-weight: 600; color: #FFF;">{{ b.billing_name|default:b.user.username }}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ b.contact_email }}</div>
+              </td>
+              <td>
+                <div style="font-weight: 600; color: #FFF;">{{ b.event.title|truncatechars:26 }}</div>
+              </td>
+              <td style="font-weight: 700; color: #FFF;">
+                ${{ b.total_amount }}
+              </td>
+              <td>
+                {% if b.payment_status == 'PAID' %}
+                  <span class="badge badge-success" style="font-size: 0.7rem;">PAID</span>
+                {% elif b.payment_status == 'PENDING' %}
+                  <span class="badge badge-warning" style="font-size: 0.7rem;">PENDING</span>
+                {% else %}
+                  <span class="badge badge-danger" style="font-size: 0.7rem;">{{ b.payment_status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <a href="{% url 'admin_dashboard:booking_detail' booking_id=b.id %}" class="admin-btn-action btn-action-view">View</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center py-4 text-muted">No bookings recorded in the database yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Right: Recent Inquiries & Quick Shortcuts -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <!-- Recent Contact Inquiries -->
+    <div>
+      <div class="section-header mb-3" style="display: flex; align-items: center; justify-content: space-between;">
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #FFF; margin: 0;">Contact Inquiries</h3>
+        <a href="{% url 'admin_dashboard:contact_messages_list' %}" class="btn btn-outline btn-sm" style="font-size: 0.75rem;">All Inquiries</a>
+      </div>
+
+      <div class="admin-table-container" style="padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+        {% for msg in recent_messages %}
+          <div style="padding: 0.75rem; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+              <span style="font-weight: 700; font-size: 0.85rem; color: #FFF;">{{ msg.name }}</span>
+              <span style="font-size: 0.7rem; color: var(--text-muted);">{{ msg.created_at|date:"M d, H:i" }}</span>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ msg.message }}</p>
+            <div style="margin-top: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
+              <span style="font-size: 0.7rem; color: var(--accent-cyan);">{{ msg.email }}</span>
+              <a href="{% url 'admin_dashboard:contact_message_detail' message_id=msg.id %}" class="admin-btn-action btn-action-view" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;">Read</a>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted text-sm text-center py-3">No contact inquiries received yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Recent Customer Reviews -->
+    <div>
+      <div class="section-header mb-3" style="display: flex; align-items: center; justify-content: space-between;">
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #FFF; margin: 0;">Recent Customer Reviews</h3>
+        <a href="{% url 'admin_dashboard:reviews_list' %}" class="btn btn-outline btn-sm" style="font-size: 0.75rem;">All Reviews</a>
+      </div>
+
+      <div class="admin-table-container" style="padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+        {% for rev in recent_reviews %}
+          <div style="padding: 0.75rem; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+              <span style="font-weight: 700; font-size: 0.85rem; color: #FFF;">{{ rev.user.get_display_name }}</span>
+              <span style="font-size: 0.75rem; color: #FBBF24; font-weight: 700;">
+                {% for i in "12345" %}
+                  {% if forloop.counter <= rev.rating %}★{% else %}☆{% endif %}
+                {% endfor %}
+              </span>
+            </div>
+            <div style="font-size: 0.75rem; color: #818CF8; margin-bottom: 0.25rem;">{{ rev.event.title|truncatechars:32 }}</div>
+            <p style="font-size: 0.8rem; color: #CBD5E1; margin: 0; line-height: 1.4;">{{ rev.review_text|truncatechars:90 }}</p>
+            <div style="margin-top: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
+              <span style="font-size: 0.7rem; color: var(--text-muted);">{{ rev.created_at|date:"M d, Y" }}</span>
+              <a href="{% url 'admin_dashboard:review_detail' review_id=rev.id %}" class="admin-btn-action btn-action-view" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;">Moderate</a>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted text-sm text-center py-3">No reviews recorded yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

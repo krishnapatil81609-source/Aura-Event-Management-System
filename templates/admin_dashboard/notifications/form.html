@@ -1,0 +1,54 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+  <div class="admin-table-container" style="padding: 2rem;">
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="form-group mb-3">
+        <label class="form-label">Headline / Title *</label>
+        {{ form.title }}
+        {% if form.title.errors %}<span class="form-error">{{ form.title.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">Notification Type</label>
+          {{ form.notification_type }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Recipient User</label>
+          {{ form.user }}
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Leave empty if broadcasting to all users.</p>
+        </div>
+      </div>
+
+      <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 8px; padding: 0.85rem; margin-bottom: 1.25rem;">
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer; color: #FFF; font-weight: 700;">
+          {{ form.broadcast_all }}
+          <span>📢 Broadcast to All Active Verified Users</span>
+        </label>
+      </div>
+
+      <div class="form-group mb-3">
+        <label class="form-label">Action Link URL (Optional)</label>
+        {{ form.link }}
+      </div>
+
+      <div class="form-group mb-4">
+        <label class="form-label">Detailed Message Content *</label>
+        {{ form.message }}
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+        <a href="{% url 'admin_dashboard:notifications_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Dispatch Notification</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% load static %}
+<nav class="navbar" id="main-navbar">
+  <div class="container nav-container">
+    <!-- Brand Logo -->
+    <a href="{% url 'core:home' %}" class="nav-brand">
+      <div class="nav-brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+          <path d="M2 17l10 5 10-5"></path>
+          <path d="M2 12l10 5 10-5"></path>
+        </svg>
+      </div>
+      <span>AURA</span>
+    </a>
+
+    <!-- Nav Links -->
+    <ul class="nav-links">
+      <li>
+        <a href="{% url 'events:list' %}" class="nav-link {% if request.resolver_match.url_name == 'list' %}active{% endif %}">
+          Explore Events
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'events:list' %}?category=music" class="nav-link">
+          Concerts
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'events:list' %}?category=tech" class="nav-link">
+          Tech Summits
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'events:list' %}?category=theatre" class="nav-link">
+          Theatre
+        </a>
+      </li>
+      {% if user.is_authenticated and user.is_organizer %}
+      <li>
+        <a href="{% url 'organizers:dashboard' %}" class="nav-link" style="color: var(--accent-cyan);">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
+          </svg>
+          Organizer Hub
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+
+    <!-- Actions & Auth -->
+    <div class="nav-actions">
+      {% if user.is_authenticated %}
+        <!-- Notification Bell -->
+        <a href="{% url 'users:notifications' %}" class="btn-icon-only btn-secondary" title="Notifications" style="position: relative; display: inline-flex; align-items: center; justify-content: center;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          {% if unread_notifications_count > 0 %}
+            <span style="position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; background: #EF4444; color: #FFFFFF; font-size: 0.7rem; font-weight: 800; border-radius: 999px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-surface, #111827);">
+              {{ unread_notifications_count }}
+            </span>
+          {% endif %}
+        </a>
+
+        <!-- User Dropdown -->
+        <div class="user-dropdown">
+          <button class="user-btn" id="user-menu-btn">
+            <div class="user-avatar">
+              {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" alt="{{ user.username }}">
+              {% else %}
+                {{ user.username|make_list|first|upper }}
+              {% endif %}
+            </div>
+            <span style="font-size: 0.9rem; font-weight: 600;">{{ user.get_display_name }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div class="dropdown-menu" id="user-dropdown-menu">
+            <a href="{% url 'bookings:my_tickets' %}" class="dropdown-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+              My Digital Passes
+            </a>
+            
+            <a href="{% url 'users:profile' %}" class="dropdown-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              Account Profile
+            </a>
+
+            {% if user.is_superuser %}
+            <div class="dropdown-divider"></div>
+            <a href="{% url 'admin_dashboard:dashboard' %}" class="dropdown-item" style="color: #06B6D4; font-weight: 700;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+              Admin Command Center
+            </a>
+            {% endif %}
+
+            {% if user.is_organizer or user.is_staff %}
+            <div class="dropdown-divider"></div>
+            <a href="{% url 'organizers:dashboard' %}" class="dropdown-item" style="color: var(--accent-primary);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              Organizer Console
+            </a>
+            <a href="{% url 'organizers:create_event' %}" class="dropdown-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Create New Event
+            </a>
+            {% endif %}
+
+            <div class="dropdown-divider"></div>
+            <a href="{% url 'users:logout' %}" class="dropdown-item" style="color: var(--accent-rose);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              Sign Out
+            </a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'users:login' %}" class="btn btn-outline btn-sm">
+          Sign In
+        </a>
+        <a href="{% url 'users:register' %}" class="btn btn-primary btn-sm">
+          Get Started
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</nav>

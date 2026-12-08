@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}400 — Bad Request | AURA{% endblock %}
+
+{% block content %}
+<div class="container section-padding text-center">
+  <div class="error-page-card">
+    <div class="error-badge-box">
+      <span class="error-number">400</span>
+    </div>
+    <h1 class="error-title">Bad Request</h1>
+    <p class="error-desc">We couldn't process your request due to invalid parameters or an expired security token.</p>
+    <div class="error-actions mt-4">
+      <a href="{% url 'core:home' %}" class="btn btn-primary">Return to Homepage</a>
+      <a href="{% url 'events:list' %}" class="btn btn-secondary">Explore Events</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Delete Booking #{{ booking.booking_reference }}{% endblock %}
+{% block page_title %}Confirm Order Deletion{% endblock %}
+
+{% block content %}
+<div style="max-width: 540px; margin: 2rem auto;">
+  <div class="admin-table-container" style="padding: 2.5rem; text-align: center; border-color: rgba(239, 68, 68, 0.3);">
+    <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); color: #EF4444; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.25rem;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 6h18"></path>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+      </svg>
+    </div>
+
+    <h2 style="font-size: 1.35rem; font-weight: 800; color: #FFF; margin-bottom: 0.5rem;">Delete Order #{{ booking.booking_reference }}?</h2>
+    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+      Are you sure you want to delete order <b style="color: #FFF;">#{{ booking.booking_reference }}</b> for <b style="color: #FFF;">{{ booking.event.title }}</b>? All held/booked seats in this order will automatically be returned to AVAILABLE status.
+    </p>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="{% url 'admin_dashboard:booking_detail' booking_id=booking.id %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-danger" style="background: #EF4444; border: none; color: #FFF;">
+          Yes, Delete Order
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

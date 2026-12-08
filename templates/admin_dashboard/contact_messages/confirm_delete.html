@@ -1,0 +1,32 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Delete Inquiry{% endblock %}
+{% block page_title %}Confirm Inquiry Deletion{% endblock %}
+
+{% block content %}
+<div style="max-width: 540px; margin: 2rem auto;">
+  <div class="admin-table-container" style="padding: 2.5rem; text-align: center; border-color: rgba(239, 68, 68, 0.3);">
+    <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); color: #EF4444; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.25rem;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+        <line x1="2" y1="2" x2="22" y2="22"></line>
+      </svg>
+    </div>
+
+    <h2 style="font-size: 1.35rem; font-weight: 800; color: #FFF; margin-bottom: 0.5rem;">Delete Contact Inquiry?</h2>
+    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+      Are you sure you want to delete the message from <b style="color: #FFF;">{{ contact_msg.name }}</b> ({{ contact_msg.email }})?
+    </p>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="{% url 'admin_dashboard:contact_messages_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-danger" style="background: #EF4444; border: none; color: #FFF;">
+          Yes, Delete Message
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

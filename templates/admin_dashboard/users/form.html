@@ -1,0 +1,88 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+  <div class="admin-table-container" style="padding: 2rem;">
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">Username *</label>
+          {{ form.username }}
+          {% if form.username.errors %}<span class="form-error">{{ form.username.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          {{ form.email }}
+          {% if form.email.errors %}<span class="form-error">{{ form.email.errors.0 }}</span>{% endif %}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          {{ form.first_name }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          {{ form.last_name }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">Mobile Phone</label>
+          {{ form.phone }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company / Organization</label>
+          {{ form.company_name }}
+        </div>
+      </div>
+
+      <div class="form-group mb-3">
+        <label class="form-label">Password</label>
+        {{ form.password }}
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">{{ form.password.help_text }}</p>
+      </div>
+
+      <div class="form-group mb-3">
+        <label class="form-label">Bio / Notes</label>
+        {{ form.bio }}
+      </div>
+
+      <!-- Checkbox Permissions Grid -->
+      <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+        <h4 style="font-size: 0.85rem; font-weight: 700; color: #FFF; margin-bottom: 0.75rem;">Account Roles & Permissions</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem;">
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+            {{ form.is_verified }}
+            <span>Email Verified</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+            {{ form.is_organizer }}
+            <span>Event Organizer</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+            {{ form.is_staff }}
+            <span>Staff Admin</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+            {{ form.is_active }}
+            <span>Active Account</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+        <a href="{% url 'admin_dashboard:users_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save User Record</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

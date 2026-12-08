@@ -1,0 +1,68 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Seat: {{ seat.seat_code }}{% endblock %}
+{% block page_title %}Seat: {{ seat.seat_code }} ({{ seat.layout.event.title }}){% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'admin_dashboard:seat_edit' seat_id=seat.id %}" class="btn btn-primary btn-sm">Edit Seat</a>
+  <a href="{% url 'admin_dashboard:seat_delete' seat_id=seat.id %}" class="btn btn-danger btn-sm" style="background: #EF4444; border: none; color: #FFF;">Delete Seat</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+  <div class="admin-table-container" style="padding: 2rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem; margin-bottom: 1.25rem;">
+      <div>
+        <h3 style="font-size: 1.35rem; font-weight: 800; color: #FFF; margin: 0;">Row {{ seat.row_label }} — Seat {{ seat.seat_number }}</h3>
+        <p style="font-size: 0.85rem; color: var(--accent-cyan); margin: 0;">Event: {{ seat.layout.event.title }}</p>
+      </div>
+      <div>
+        {% if seat.status == 'AVAILABLE' %}
+          <span class="badge badge-success" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">🟢 AVAILABLE</span>
+        {% elif seat.status == 'BOOKED' %}
+          <span class="badge badge-danger" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">🔴 BOOKED</span>
+        {% elif seat.status == 'HELD' %}
+          <span class="badge badge-warning" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">🟡 HELD</span>
+        {% else %}
+          <span class="badge badge-dark" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">BLOCKED</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem;">
+      <div>
+        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Ticket Tier</span>
+        <div style="font-weight: 700; color: {{ seat.tier.color_code }};">{{ seat.tier.name }} (${{ seat.tier.price }})</div>
+      </div>
+      <div>
+        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Accessibility</span>
+        <div style="font-weight: 600; color: #FFF;">{% if seat.is_accessible %}♿ ADA Wheelchair Accessible{% else %}Standard Cushion{% endif %}</div>
+      </div>
+      <div>
+        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">3D Matrix Coordinates</span>
+        <div style="font-weight: 600; color: #FFF;">Row Index: {{ seat.grid_row }}, Column Index: {{ seat.grid_col }}</div>
+      </div>
+      <div>
+        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Venue Stage</span>
+        <div style="font-weight: 600; color: #FFF;">{{ seat.layout.event.venue.name }}</div>
+      </div>
+    </div>
+
+    {% if active_ticket %}
+      <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px; padding: 1.25rem; margin-top: 1.5rem;">
+        <h4 style="font-size: 0.95rem; font-weight: 800; color: #10B981; margin-bottom: 0.5rem;">Active Pass & Booking</h4>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Booked By</span>
+            <div style="font-weight: 700; color: #FFF;">{{ active_ticket.attendee_name }}</div>
+          </div>
+          <div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Order Reference</span>
+            <div><a href="{% url 'admin_dashboard:booking_detail' booking_id=active_ticket.booking.id %}" style="font-family: monospace; color: var(--accent-cyan); font-weight: 700;">#{{ active_ticket.booking.booking_reference }}</a></div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

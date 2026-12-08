@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Digital Passes & Tickets — AURA{% endblock %}
+{% block meta_description %}Manage and access your upcoming digital passes, tickets, and attendance history.{% endblock %}
+
+{% block content %}
+<div class="container section-padding">
+  <!-- Page Header -->
+  <div class="vault-header">
+    <div>
+      <h1 class="page-title">My Digital Pass Vault</h1>
+      <p class="page-subtitle">Access your admission passes, cryptographic QR tokens, and order receipts.</p>
+    </div>
+    <div class="vault-stats-chip">
+      <span class="vault-count-badge">{{ total_tickets_count }}</span>
+      <span class="text-secondary font-medium">Total Passes</span>
+    </div>
+  </div>
+
+  <!-- Upcoming Passes Section -->
+  <div class="vault-section mt-5">
+    <div class="vault-section-header">
+      <h2 class="section-title text-xl">Upcoming Experiences</h2>
+      <span class="text-muted text-sm">{{ upcoming_bookings|length }} Active Bookings</span>
+    </div>
+
+    {% if upcoming_bookings %}
+      <div class="vault-bookings-list mt-3">
+        {% for booking in upcoming_bookings %}
+          <div class="vault-booking-card">
+            <div class="vault-card-left">
+              {% if booking.event.banner_image %}
+                <img src="{{ booking.event.banner_image.url }}" alt="{{ booking.event.title }}" class="vault-event-thumb">
+              {% else %}
+                <div class="vault-event-fallback">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                </div>
+              {% endif %}
+
+              <div class="vault-event-info">
+                <div class="vault-meta-row">
+                  <span class="event-category-tag" data-cat-color="{{ booking.event.category.color }}">
+                    {{ booking.event.category.name }}
+                  </span>
+                  <span class="order-ref-tag">#{{ booking.booking_reference }}</span>
+                </div>
+
+                <h3 class="vault-event-title">
+                  <a href="{% url 'events:detail' slug=booking.event.slug %}">{{ booking.event.title }}</a>
+                </h3>
+
+                <p class="vault-venue-line">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  {{ booking.event.venue.name }} • {{ booking.event.venue.city }}
+                </p>
+
+                <p class="vault-date-line">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  {{ booking.event.event_date|date:"l, M d, Y • h:i A" }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Right Allocated Tickets -->
+            <div class="vault-card-right">
+              <div class="vault-tickets-summary">
+                <span class="tickets-summary-label">Allocated Passes:</span>
+                <div class="vault-ticket-chips">
+                  {% for t in booking.tickets.all %}
+                    <a href="{% url 'bookings:ticket_detail' ticket_id=t.ticket_id %}" class="vault-ticket-chip" title="Click to view digital boarding pass">
+                      <span class="chip-color-dot" data-tier-color="{{ t.tier.color_code }}"></span>
+                      <span class="chip-label">
+                        {% if t.seat %}
+                          {{ t.seat.seat_code }} ({{ t.tier.name }})
+                        {% else %}
+                          GA Pass
+                        {% endif %}
+                      </span>
+                    </a>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="vault-actions-group">
+                <a href="{% url 'bookings:confirmation' reference=booking.booking_reference %}" class="btn btn-secondary btn-sm">
+                  View Receipt
+                </a>
+                
+                {% if booking.tickets.first %}
+                  <a href="{% url 'bookings:download_pdf' ticket_id=booking.tickets.first.ticket_id %}" class="btn btn-outline btn-sm">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Download PDF</span>
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state-card mt-3">
+        <div class="empty-state-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+        </div>
+        <h3 class="empty-state-title">No upcoming passes found</h3>
+        <p class="empty-state-desc">You don't have any active event tickets at the moment. Explore live concerts, conferences, and theatre shows to reserve your seats.</p>
+        <a href="{% url 'events:list' %}" class="btn btn-primary">Browse Events</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Past Experiences Section -->
+  {% if past_bookings %}
+    <div class="vault-section mt-5 pt-4">
+      <div class="vault-section-header">
+        <h2 class="section-title text-xl text-muted">Past Experiences</h2>
+        <span class="text-muted text-sm">{{ past_bookings|length }} Completed Events</span>
+      </div>
+
+      <div class="vault-bookings-list mt-3">
+        {% for booking in past_bookings %}
+          <div class="vault-booking-card past-card">
+            <div class="vault-card-left">
+              <div class="vault-event-info">
+                <span class="order-ref-tag">#{{ booking.booking_reference }} • {{ booking.event.event_date|date:"M d, Y" }}</span>
+                <h3 class="vault-event-title">{{ booking.event.title }}</h3>
+                <p class="vault-venue-line">{{ booking.event.venue.name }}, {{ booking.event.venue.city }}</p>
+              </div>
+            </div>
+            <div class="vault-card-right">
+              <span class="badge badge-dark">Completed</span>
+              <a href="{% url 'events:detail' slug=booking.event.slug %}" class="btn btn-outline btn-sm">Leave a Review</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-cat-color]').forEach(el => {
+      const col = el.getAttribute('data-cat-color');
+      if (col) {
+        el.style.color = col;
+        el.style.borderColor = col;
+      }
+    });
+    document.querySelectorAll('[data-tier-color]').forEach(el => {
+      const col = el.getAttribute('data-tier-color');
+      if (col) {
+        el.style.backgroundColor = col;
+      }
+    });
+  });
+</script>
+{% endblock %}

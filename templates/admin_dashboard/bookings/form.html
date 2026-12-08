@@ -1,0 +1,53 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+  <div class="admin-table-container" style="padding: 2rem;">
+    <form method="POST">
+      {% csrf_token %}
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">Billing Name *</label>
+          {{ form.billing_name }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contact Email *</label>
+          {{ form.contact_email }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">Contact Phone</label>
+          {{ form.contact_phone }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Payment Method</label>
+          {{ form.payment_method }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem;">
+        <div class="form-group">
+          <label class="form-label">Payment Status *</label>
+          {{ form.payment_status }}
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Note: Changing status to CANCELLED or REFUNDED will release reserved seats back to AVAILABLE.</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Amount ($) *</label>
+          {{ form.total_amount }}
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+        <a href="{% url 'admin_dashboard:bookings_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Order Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

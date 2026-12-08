@@ -1,0 +1,36 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Review by {{ review.user.username }}{% endblock %}
+{% block page_title %}Review: {{ review.event.title }}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'admin_dashboard:review_edit' review_id=review.id %}" class="btn btn-primary btn-sm">Edit Review</a>
+  <a href="{% url 'admin_dashboard:review_delete' review_id=review.id %}" class="btn btn-danger btn-sm" style="background: #EF4444; border: none; color: #FFF;">Delete Review</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+  <div class="admin-table-container" style="padding: 2rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem; margin-bottom: 1.25rem;">
+      <div>
+        <h3 style="font-size: 1.2rem; font-weight: 800; color: #FFF; margin: 0;">{{ review.event.title }}</h3>
+        <p style="font-size: 0.85rem; color: var(--accent-cyan); margin: 0;">Reviewer: {{ review.user.get_display_name }} ({{ review.user.email }})</p>
+      </div>
+      <div style="font-size: 1.25rem; font-weight: 800; color: #F59E0B;">
+        ⭐ {{ review.rating }} / 5.0
+      </div>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 0.35rem;">Feedback & Experience</span>
+      <div style="padding: 1.25rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-subtle); border-radius: 8px; color: #FFF; font-size: 0.95rem; line-height: 1.6;">
+        {{ review.review_text|linebreaks }}
+      </div>
+    </div>
+
+    <div style="font-size: 0.8rem; color: var(--text-muted);">
+      Submitted on {{ review.created_at|date:"F d, Y • h:i A" }}
+    </div>
+  </div>
+</div>
+{% endblock %}

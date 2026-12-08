@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Attendee Roster — {{ event.title }} | AURA{% endblock %}
+{% block meta_description %}Live attendee guestlist, ticket verification status, and seat assignments for {{ event.title
+}}.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container section-padding">
+  <!-- Header Bar -->
+  <div class="dashboard-header-bar mb-4">
+    <div>
+      <a href="{% url 'organizers:manage_events' %}" class="back-link mb-2 inline-flex">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Back to Events Portfolio</span>
+      </a>
+      <h1 class="page-title">Attendee Roster & Guestlist</h1>
+      <p class="page-subtitle">{{ event.title }} • {{ event.venue.name }} ({{ event.event_date|date:"M d, Y" }})</p>
+    </div>
+
+    <div class="dashboard-actions-top">
+      <a href="{% url 'organizers:check_in' event_id=event.id %}" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>Launch QR Gate Scanner</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Roster Stats Strip -->
+  <div class="metrics-grid mb-4">
+    <div class="metric-card">
+      <span class="metric-title">Total Tickets Sold</span>
+      <h3 class="metric-value">{{ total_sold }}</h3>
+    </div>
+    <div class="metric-card">
+      <span class="metric-title">Admitted at Gate</span>
+      <h3 class="metric-value text-emerald">{{ total_checked_in }}</h3>
+    </div>
+    <div class="metric-card">
+      <span class="metric-title">Pending Arrival</span>
+      <h3 class="metric-value text-amber">{{ total_sold|add:"-"|add:total_checked_in }}</h3>
+    </div>
+  </div>
+
+  <!-- Search Filter Bar -->
+  <div class="dash-table-card">
+    <div class="dash-table-header">
+      <form action="{% url 'organizers:event_attendees' event_id=event.id %}" method="GET"
+        class="filter-search-box flex-1">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" name="q" value="{{ query }}"
+          placeholder="Search by name, email, order reference, or ticket ID..." class="form-input filter-search-input">
+      </form>
+    </div>
+
+    <!-- Attendees Table -->
+    <div class="table-responsive">
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>Ticket ID</th>
+            <th>Attendee Name</th>
+            <th>Order Ref</th>
+            <th>Tier & Seat</th>
+            <th>Price</th>
+            <th>Admission Status</th>
+            <th>Admitted Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+          <tr>
+            <td class="font-mono font-bold text-accent">#{{ t.short_id }}</td>
+            <td>
+              <div>
+                <strong>{{ t.attendee_name|default:t.booking.billing_name }}</strong>
+                <p class="text-xs text-muted">{{ t.booking.contact_email }}</p>
+              </div>
+            </td>
+            <td class="font-mono text-xs">#{{ t.booking.booking_reference }}</td>
+            <td>
+              <span class="seat-badge-chip" style="border-left: 3px solid {{ t.tier.color_code }};">
+                {% if t.seat %}
+                Row {{ t.seat.row_label }} — Seat {{ t.seat.seat_number }} ({{ t.tier.name }})
+                {% else %}
+                GA ({{ t.tier.name }})
+                {% endif %}
+              </span>
+            </td>
+            <td>${{ t.price_paid }}</td>
+            <td>
+              {% if t.is_used %}
+              <span class="badge badge-success">Admitted</span>
+              {% else %}
+              <span class="badge badge-secondary">Not Checked-In</span>
+              {% endif %}
+            </td>
+            <td class="text-xs text-muted">
+              {% if t.is_used %}
+              {{ t.check_in_time|date:"M d, h:i A" }}
+              {% else %}
+              —
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-5 text-muted">
+              No tickets found for this event matching your query.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

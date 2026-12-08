@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Live QR Gate Scanner — {{ event.title }} | AURA{% endblock %}
+{% block meta_description %}High-speed gatekeeper check-in portal with real-time QR decoding and instant cryptographic ticket verification.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container section-padding">
+  <!-- Gate Scanner Header -->
+  <div class="scanner-page-header mb-4">
+    <div>
+      <a href="{% url 'organizers:dashboard' %}" class="back-link mb-2 inline-flex">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Exit Scanner</span>
+      </a>
+      <div class="live-gate-title-row">
+        <h1 class="page-title">Live Gate Check-in Portal</h1>
+        <span class="live-pulse-badge">
+          <span class="pulse-dot"></span>
+          <span>GATE ACTIVE</span>
+        </span>
+      </div>
+      <p class="page-subtitle">{{ event.title }} • {{ event.venue.name }}</p>
+    </div>
+
+    <!-- Live Admission Progress Widget -->
+    <div class="gate-progress-card">
+      <div class="progress-info-row">
+        <span class="text-xs text-muted font-semibold">ATTENDANCE CAPACITY</span>
+        <strong class="text-accent text-sm" id="stat-percentage">{{ percentage }}%</strong>
+      </div>
+      <div class="progress-bar-wrap mt-1">
+        <div class="progress-bar-fill" style="width: {{ percentage }}%;"></div>
+      </div>
+      <div class="progress-stats-row mt-1">
+        <span class="text-xs text-white" id="stat-checked-in">{{ checked_in_count }} Admitted</span>
+        <span class="text-xs text-muted">/ {{ total_tickets }} Total Passes</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Scanner Grid: Viewfinder + Verification Console -->
+  <div class="scanner-grid">
+    
+    <!-- Left Column: Camera Viewfinder & Manual Input -->
+    <div class="scanner-viewport-col">
+      <div class="camera-card">
+        <div class="camera-viewfinder-wrap">
+          <video id="scanner-video" class="camera-stream" autoplay muted playsinline></video>
+          
+          <!-- Scanning Target Crosshairs Overlay -->
+          <div class="viewfinder-overlay">
+            <div class="scanner-crosshairs">
+              <div class="corner top-left"></div>
+              <div class="corner top-right"></div>
+              <div class="corner bottom-left"></div>
+              <div class="corner bottom-right"></div>
+              <div class="laser-scan-line"></div>
+            </div>
+            <span class="viewfinder-instruction">Align Attendee QR Code inside frame</span>
+          </div>
+        </div>
+
+        <div class="camera-footer-bar">
+          <span class="text-xs text-muted" id="camera-status-msg">WebCam Active (Auto-scanning QR passes)</span>
+        </div>
+      </div>
+
+      <!-- Manual Ticket Input Fallback -->
+      <div class="content-panel mt-4">
+        <h3 class="panel-heading text-base">Manual Ticket Code Validator</h3>
+        <p class="panel-subheading">Enter short ID (e.g. <code>A1B2C3D4</code>) or scan barcode manually.</p>
+
+        <form id="manual-verify-form" class="manual-input-form mt-3">
+          {% csrf_token %}
+          <div class="input-group">
+            <input type="text" id="manual-ticket-code" placeholder="Enter 8-digit Ticket ID or full token..." class="form-input" autocomplete="off" required>
+            <button type="submit" class="btn btn-primary">
+              <span>Verify & Admit</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Column: Verification Result & Live Gate Feed -->
+    <div class="scanner-results-col">
+      <!-- Live Status Feedback Card -->
+      <div id="status-card-box" class="gate-status-card ready">
+        <div class="status-icon-box">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="status-text-content">
+          <h3 class="status-title" id="status-title">Gate Ready for Scanning</h3>
+          <p class="status-message" id="status-message">Position the guest's digital pass in the camera viewport or enter their ticket token manually.</p>
+        </div>
+      </div>
+
+      <!-- Live Recent Check-Ins Feed -->
+      <div class="dash-table-card mt-4">
+        <div class="dash-table-header">
+          <h3 class="dash-table-title">Recent Gate Admissions</h3>
+        </div>
+
+        <div class="live-feed-list" id="recent-feed-list">
+          {% for t in recent_checkins %}
+            <div class="feed-item">
+              <div class="feed-icon success">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <div class="feed-details">
+                <strong>{{ t.attendee_name|default:t.booking.billing_name }}</strong>
+                <span class="text-xs text-muted">
+                  {% if t.seat %}
+                    Row {{ t.seat.row_label }}, Seat {{ t.seat.seat_number }}
+                  {% else %}
+                    General Admission
+                  {% endif %}
+                  ({{ t.tier.name }})
+                </span>
+              </div>
+              <span class="feed-time">{{ t.check_in_time|date:"h:i A" }}</span>
+            </div>
+          {% empty %}
+            <div class="empty-feed-placeholder">
+              <p class="text-xs text-muted">No check-ins recorded yet for this session.</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/qr_scanner.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    window.gateScanner = new AuraGateScanner({
+      eventId: {{ event.id }},
+      videoElementId: 'scanner-video'
+    });
+  });
+</script>
+{% endblock %}

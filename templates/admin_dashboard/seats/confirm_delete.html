@@ -1,0 +1,33 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Delete Seat: {{ seat.seat_code }}{% endblock %}
+{% block page_title %}Confirm Seat Deletion{% endblock %}
+
+{% block content %}
+<div style="max-width: 540px; margin: 2rem auto;">
+  <div class="admin-table-container" style="padding: 2.5rem; text-align: center; border-color: rgba(239, 68, 68, 0.3);">
+    <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); color: #EF4444; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.25rem;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"></circle>
+        <line x1="15" y1="9" x2="9" y2="15"></line>
+        <line x1="9" y1="9" x2="15" y2="15"></line>
+      </svg>
+    </div>
+
+    <h2 style="font-size: 1.35rem; font-weight: 800; color: #FFF; margin-bottom: 0.5rem;">Delete Seat Node?</h2>
+    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+      Are you sure you want to delete <b style="color: #FFF;">Seat {{ seat.seat_code }}</b> from event <b style="color: #FFF;">{{ seat.layout.event.title }}</b>?
+    </p>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="{% url 'admin_dashboard:seat_detail' seat_id=seat.id %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-danger" style="background: #EF4444; border: none; color: #FFF;">
+          Yes, Delete Seat
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

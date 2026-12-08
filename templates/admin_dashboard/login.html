@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrator Login | AURA Executive</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <style>
+    .admin-auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 20%, #161F33 0%, #0B0F19 80%);
+      padding: 1.5rem;
+    }
+    .admin-auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface, #111827);
+      border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+      border-radius: var(--radius-xl, 16px);
+      padding: 2.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+  </style>
+</head>
+<body class="admin-auth-page">
+  <div class="admin-auth-card">
+    <div class="text-center mb-4">
+      <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #6366F1, #8B5CF6); display: inline-flex; align-items: center; justify-content: center; color: #FFF; box-shadow: 0 8px 16px rgba(99, 102, 241, 0.4); margin-bottom: 1rem;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+          <path d="M2 17l10 5 10-5"></path>
+          <path d="M2 12l10 5 10-5"></path>
+        </svg>
+      </div>
+      <h1 style="font-size: 1.5rem; font-weight: 800; color: #FFF; margin-bottom: 0.35rem;">Staff & Admin Login</h1>
+      <p style="font-size: 0.85rem; color: var(--text-secondary, #94A3B8);">Authorized personnel only. Access to executive dashboard.</p>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'error' }}" style="margin-bottom: 1.25rem;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST" action="{% url 'admin_dashboard:login' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <div class="form-group mb-3">
+        <label class="form-label" for="id_username">Admin Username or Email</label>
+        {{ form.username }}
+      </div>
+
+      <div class="form-group mb-4">
+        <label class="form-label" for="id_password">Password</label>
+        {{ form.password }}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">
+        <span>Enter Admin Portal</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </form>
+
+    <div class="text-center mt-4 pt-3" style="border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));">
+      <a href="{% url 'core:home' %}" style="font-size: 0.85rem; color: var(--text-muted, #64748B); text-decoration: none;">
+        ← Return to Public Website
+      </a>
+    </div>
+  </div>
+</body>
+</html>

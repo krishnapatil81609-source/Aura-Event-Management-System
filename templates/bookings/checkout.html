@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout & Secure Booking — {{ event.title }} | AURA{% endblock %}
+{% block meta_description %}Complete your ticket purchase securely with instant cryptographic pass delivery.{% endblock %}
+
+{% block content %}
+<div class="container section-padding">
+  <!-- Checkout Breadcrumb / Steps -->
+  <div class="checkout-header mb-4">
+    <a href="{% url 'seating:select_seats' slug=event.slug %}" class="back-link mb-2 inline-flex">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      <span>Return to 3D Seat Map</span>
+    </a>
+    <h1 class="page-title">Review & Secure Checkout</h1>
+    <p class="page-subtitle">Review your selected seat allocation and finalize payment.</p>
+  </div>
+
+  <div class="checkout-grid">
+    <!-- Left Column: Payment & Contact Form -->
+    <div class="checkout-form-col">
+      <form action="{% url 'bookings:checkout' slug=event.slug %}" method="POST" class="checkout-form-card" id="payment-form">
+        {% csrf_token %}
+
+        <!-- Contact & Attendee Information -->
+        <div class="form-section">
+          <div class="form-section-header">
+            <div class="section-step-num">1</div>
+            <div>
+              <h3 class="section-step-title">Contact & Attendee Information</h3>
+              <p class="section-step-subtitle">Digital passes and receipts will be delivered here.</p>
+            </div>
+          </div>
+
+          <div class="form-grid-2 mt-3">
+            <div class="form-group">
+              <label class="form-label" for="{{ form.billing_name.id_for_label }}">Full Name (As on ID / Card)</label>
+              {{ form.billing_name }}
+              {% if form.billing_name.errors %}
+                <span class="form-error">{{ form.billing_name.errors.0 }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ form.contact_email.id_for_label }}">Delivery Email</label>
+              {{ form.contact_email }}
+              {% if form.contact_email.errors %}
+                <span class="form-error">{{ form.contact_email.errors.0 }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="form-group mt-3">
+            <label class="form-label" for="{{ form.contact_phone.id_for_label }}">Mobile Phone (For SMS Gate Updates)</label>
+            {{ form.contact_phone }}
+            {% if form.contact_phone.errors %}
+              <span class="form-error">{{ form.contact_phone.errors.0 }}</span>
+            {% endif %}
+          </div>
+
+          {% if held_seats %}
+          <div class="mt-4 pt-3" style="border-top: 1px solid var(--border-subtle, rgba(255,255,255,0.08));">
+            <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.35rem; color: var(--text-primary);">Seat-Specific Attendee Names (Optional)</h4>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem;">Specify individual guest names for each seat or leave blank to assign your primary name.</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem;">
+              {% for seat in held_seats %}
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="font-size: 0.8rem; font-weight: 600;">Row {{ seat.row_label }} — Seat {{ seat.seat_number }} ({{ seat.tier.name }})</label>
+                <input type="text" name="attendee_name_{{ seat.id }}" class="form-input" placeholder="{{ request.user.get_display_name|default:'Guest Name' }}" style="font-size: 0.85rem; padding: 0.5rem 0.75rem;">
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Confirmation & Instant Pass Delivery Notice -->
+        <div class="form-section mt-5">
+          <div class="form-section-header">
+            <div class="section-step-num">2</div>
+            <div>
+              <h3 class="section-step-title">Instant Pass Reservation</h3>
+              <p class="section-step-subtitle">Direct 1-click booking with instant cryptographic QR pass generation.</p>
+            </div>
+          </div>
+
+          <div class="payment-guarantee-badge mt-3" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 1rem; display: flex; align-items: center; gap: 0.75rem;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+            <div>
+              <strong style="color: #FFF; font-size: 0.9rem;">Instant Seat Confirmation</strong>
+              <div class="text-xs text-secondary" style="margin-top: 2px;">Your seats will be reserved immediately in the database and official digital passes will be added to your account vault.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="checkout-submit-box mt-5">
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-submit-payment" style="font-weight: 700; font-size: 1.05rem;">
+            <span>Confirm & Book Seats (${{ total_amount }})</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Right Column: Order Summary Card -->
+    <aside class="checkout-summary-col">
+      <div class="order-summary-card">
+        <h3 class="summary-card-title">Order Summary</h3>
+
+        <!-- Event Micro-Banner -->
+        <div class="summary-event-item">
+          {% if event.banner_image %}
+            <img src="{{ event.banner_image.url }}" alt="{{ event.title }}" class="summary-event-thumb">
+          {% endif %}
+          <div class="summary-event-info">
+            <h4 class="summary-event-name">{{ event.title }}</h4>
+            <p class="summary-event-date">{{ event.event_date|date:"l, M d, Y • h:i A" }}</p>
+            <p class="summary-event-venue">{{ event.venue.name }}, {{ event.venue.city }}</p>
+          </div>
+        </div>
+
+        <!-- Allocated Seats / Tickets List -->
+        <div class="summary-items-list">
+          <span class="items-list-heading">Allocated Tickets ({{ items_summary|length }})</span>
+          {% for item in items_summary %}
+            <div class="summary-ticket-row">
+              <div class="ticket-row-left">
+                <span class="tier-color-indicator" style="--tier-color: {{ item.tier.color_code }}; background: var(--tier-color);"></span>
+                <div>
+                  <span class="ticket-row-name">{{ item.tier.name }}</span>
+                  <span class="ticket-row-seat">
+                    {% if item.seat %}
+                      Row {{ item.seat.row_label }}, Seat {{ item.seat.seat_number }}
+                    {% else %}
+                      General Admission (Qty: {{ item.qty }})
+                    {% endif %}
+                  </span>
+                </div>
+              </div>
+              <span class="ticket-row-price">${{ item.total }}</span>
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Pricing Totals -->
+        <div class="summary-pricing-block">
+          <div class="price-line">
+            <span class="text-secondary">Subtotal</span>
+            <span>${{ subtotal }}</span>
+          </div>
+          <div class="price-line">
+            <span class="text-secondary">Processing & Service Fee</span>
+            <span>${{ service_fee }}</span>
+          </div>
+          <div class="price-divider"></div>
+          <div class="price-line grand-total-line">
+            <span class="font-bold">Total Amount Due</span>
+            <span class="grand-total-val">${{ total_amount }}</span>
+          </div>
+        </div>
+
+        <div class="summary-policy-note">
+          <p>By completing this transaction, you agree to AURA's terms of service. Digital passes are automatically added to your pass vault.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

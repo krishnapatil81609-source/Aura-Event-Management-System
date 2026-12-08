@@ -1,0 +1,179 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+  <div class="admin-table-container" style="padding: 2rem;">
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="form-group mb-3">
+        <label class="form-label">Event Headline / Title *</label>
+        {{ form.title }}
+        {% if form.title.errors %}<span class="form-error">{{ form.title.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">URL Slug *</label>
+          {{ form.slug }}
+          {% if form.slug.errors %}<span class="form-error">{{ form.slug.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          {{ form.category }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">Host Organizer *</label>
+          {{ form.organizer }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pre-existing Venue Preset (Optional)</label>
+          {{ form.venue }}
+          <span class="text-xs text-muted mt-1 block">Pick from database or write custom venue details below.</span>
+        </div>
+      </div>
+
+      <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem;">
+        <div style="font-weight: 700; color: #FFF; font-size: 0.95rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          Venue Location & Google Maps Integration
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1rem;">
+          <div class="form-group">
+            <label class="form-label">Venue / Location Name *</label>
+            {{ form.venue_name }}
+            {% if form.venue_name.errors %}<span class="form-error">{{ form.venue_name.errors.0 }}</span>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">City / Region *</label>
+            {{ form.venue_city }}
+            {% if form.venue_city.errors %}<span class="form-error">{{ form.venue_city.errors.0 }}</span>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label">Street Address / Landmark *</label>
+          {{ form.venue_address }}
+          {% if form.venue_address.errors %}<span class="form-error">{{ form.venue_address.errors.0 }}</span>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
+            <label class="form-label mb-0">Google Maps Location Link / Coordinates (Optional)</label>
+            <button type="button" id="btnAdminPreviewMaps" class="btn btn-secondary btn-xs" style="font-size: 0.72rem; padding: 0.2rem 0.6rem;">
+              Preview on Google Maps
+            </button>
+          </div>
+          {{ form.google_maps_url }}
+          <span class="text-xs text-muted mt-1 block">Paste Google Maps URL or coordinates. If left empty, Google Maps will automatically locate the venue from address & city.</span>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">Event Start Date & Time *</label>
+          {{ form.event_date }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Date & Time</label>
+          {{ form.end_date }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Doors Open Time</label>
+          {{ form.door_time }}
+        </div>
+      </div>
+
+      <div class="form-group mb-3">
+        <label class="form-label">Catchy Short Description (1-Line Overview)</label>
+        {{ form.short_description }}
+      </div>
+
+      <div class="form-group mb-3">
+        <label class="form-label">Full Itinerary & Description</label>
+        {{ form.description }}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">Age Policy</label>
+          {{ form.age_restriction }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dress Code</label>
+          {{ form.dress_code }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Publication Status</label>
+          {{ form.status }}
+        </div>
+      </div>
+
+      <div class="form-group mb-3" style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: 8px; padding: 1rem;">
+        <label class="form-label" style="font-weight: 700; color: #FFF;">Total Seats Capacity (Exact 3D Map Generation) *</label>
+        {{ form.total_seats }}
+        <span class="text-xs text-muted mt-1 block">Specify the exact number of seats to generate on the 3D seat map (e.g. 50, 100, 250).</span>
+      </div>
+
+      <div class="form-group mb-3">
+        <label class="form-label">Banner Image</label>
+        {{ form.banner_image }}
+      </div>
+
+      <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; display: flex; gap: 2rem;">
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+          {{ form.is_featured }}
+          <span>Featured Headline Experience</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+          {{ form.is_trending }}
+          <span>Trending Radar Badge</span>
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+        <a href="{% url 'admin_dashboard:events_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Event & Seat Inventory</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const btnAdminMaps = document.getElementById('btnAdminPreviewMaps');
+  const vName = document.getElementById('id_venue_name');
+  const vAddr = document.getElementById('id_venue_address');
+  const vCity = document.getElementById('id_venue_city');
+  const vMaps = document.getElementById('id_google_maps_url');
+
+  if (btnAdminMaps) {
+    btnAdminMaps.addEventListener('click', function() {
+      let url = vMaps ? vMaps.value.trim() : '';
+      if (!url) {
+        const parts = [];
+        if (vName && vName.value.trim()) parts.push(vName.value.trim());
+        if (vAddr && vAddr.value.trim()) parts.push(vAddr.value.trim());
+        if (vCity && vCity.value.trim()) parts.push(vCity.value.trim());
+        if (parts.length > 0) {
+          url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(parts.join(', '));
+        } else {
+          url = 'https://www.google.com/maps';
+        }
+      }
+      window.open(url, '_blank');
+    });
+  }
+</script>
+{% endblock %}

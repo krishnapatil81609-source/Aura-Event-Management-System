@@ -1,0 +1,34 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Delete User: {{ target_user.username }}{% endblock %}
+{% block page_title %}Confirm User Deletion{% endblock %}
+
+{% block content %}
+<div style="max-width: 540px; margin: 2rem auto;">
+  <div class="admin-table-container" style="padding: 2.5rem; text-align: center; border-color: rgba(239, 68, 68, 0.3);">
+    <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); color: #EF4444; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.25rem;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 6h18"></path>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        <line x1="10" y1="11" x2="10" y2="17"></line>
+        <line x1="14" y1="11" x2="14" y2="17"></line>
+      </svg>
+    </div>
+
+    <h2 style="font-size: 1.35rem; font-weight: 800; color: #FFF; margin-bottom: 0.5rem;">Delete User Account?</h2>
+    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+      Are you sure you want to permanently delete <b style="color: #FFF;">{{ target_user.username }}</b> ({{ target_user.email }})? All related activity will be permanently wiped from the database.
+    </p>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="{% url 'admin_dashboard:user_detail' user_id=target_user.id %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-danger" style="background: #EF4444; border: none; color: #FFF;">
+          Yes, Permanently Delete User
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

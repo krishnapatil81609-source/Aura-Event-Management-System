@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}403 — Access Denied | AURA{% endblock %}
+
+{% block content %}
+<div class="container section-padding text-center">
+  <div class="error-page-card">
+    <div class="error-badge-box">
+      <span class="error-number">403</span>
+    </div>
+    <h1 class="error-title">Access Forbidden</h1>
+    <p class="error-desc">You do not have permission to view this resource. If you are an organizer, ensure you are signed in with the correct account.</p>
+    <div class="error-actions mt-4">
+      <a href="{% url 'core:home' %}" class="btn btn-primary">Return to Homepage</a>
+      <a href="{% url 'users:login' %}" class="btn btn-secondary">Sign In</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

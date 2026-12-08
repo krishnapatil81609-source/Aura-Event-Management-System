@@ -1,0 +1,137 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Events Management{% endblock %}
+{% block page_title %}Live Events Management ({{ total_count }}){% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'admin_dashboard:event_create' %}" class="btn btn-primary btn-sm">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span>Create Event</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+<!-- Search & Filter Bar -->
+<div class="admin-filter-bar">
+  <form method="GET" action="{% url 'admin_dashboard:events_list' %}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search event title, venue, organizer..." class="admin-search-input">
+
+    <select name="status" class="form-select" style="width: 150px; font-size: 0.85rem;" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      <option value="PUBLISHED" {% if status_filter == 'PUBLISHED' %}selected{% endif %}>Published</option>
+      <option value="DRAFT" {% if status_filter == 'DRAFT' %}selected{% endif %}>Draft</option>
+      <option value="CANCELLED" {% if status_filter == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+      <option value="COMPLETED" {% if status_filter == 'COMPLETED' %}selected{% endif %}>Completed</option>
+    </select>
+
+    <select name="category" class="form-select" style="width: 150px; font-size: 0.85rem;" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if category_filter == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    {% if query or status_filter or category_filter %}
+      <a href="{% url 'admin_dashboard:events_list' %}" class="btn btn-outline btn-sm">Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Events Table -->
+<div class="admin-table-container">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Event</th>
+        <th>Category</th>
+        <th>Venue & City</th>
+        <th>Date & Time</th>
+        <th>Seats (Avail/Total)</th>
+        <th>Price From</th>
+        <th>Rating</th>
+        <th>Status</th>
+        <th style="text-align: right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in page_obj %}
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              {% if e.banner_image %}
+                <img src="{{ e.banner_image.url }}" alt="" style="width: 48px; height: 32px; object-fit: cover; border-radius: 4px;">
+              {% else %}
+                <div style="width: 48px; height: 32px; background: #1E293B; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: #64748B;">NO IMG</div>
+              {% endif %}
+              <div>
+                <div style="font-weight: 700; color: #FFF;">{{ e.title }}</div>
+                <div style="font-size: 0.75rem; color: var(--accent-cyan);">by {{ e.organizer.get_display_name }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="event-category-tag" style="font-size: 0.7rem;" data-cat-color="{{ e.category.color }}">
+              {{ e.category.name }}
+            </span>
+          </td>
+          <td>
+            <div style="font-weight: 600; color: #FFF;">{{ e.venue.name }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ e.venue.city }}</div>
+          </td>
+          <td style="font-size: 0.85rem; color: #FFF;">
+            <div>{{ e.event_date|date:"M d, Y" }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ e.event_date|date:"h:i A" }}</div>
+          </td>
+          <td>
+            <span style="font-weight: 700; color: var(--accent-emerald);">{{ e.available_seats_count }}</span> / {{ e.total_seats_count }}
+          </td>
+          <td style="font-weight: 700; color: #FFF;">${{ e.starting_price }}</td>
+          <td style="color: #F59E0B; font-weight: 700;">⭐ {{ e.average_rating }}</td>
+          <td>
+            {% if e.status == 'PUBLISHED' %}
+              <span class="badge badge-success">PUBLISHED</span>
+            {% elif e.status == 'DRAFT' %}
+              <span class="badge badge-warning">DRAFT</span>
+            {% else %}
+              <span class="badge badge-danger">{{ e.status }}</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <div style="display: inline-flex; gap: 0.35rem;">
+              <a href="{% url 'admin_dashboard:event_detail' event_id=e.id %}" class="admin-btn-action btn-action-view" title="View Event">View</a>
+              <a href="{% url 'admin_dashboard:event_edit' event_id=e.id %}" class="admin-btn-action btn-action-edit" title="Edit Event">Edit</a>
+              <a href="{% url 'admin_dashboard:event_delete' event_id=e.id %}" class="admin-btn-action btn-action-delete" title="Delete Event">Delete</a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="text-center py-4 text-muted">No events found.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pagination Bar -->
+  {% if page_obj.has_other_pages %}
+    <div class="admin-pagination">
+      <span style="font-size: 0.8rem; color: var(--text-muted);">
+        Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ total_count }} events
+      </span>
+      <div style="display: flex; gap: 0.5rem;">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}" class="btn btn-outline btn-sm">Previous</a>
+        {% endif %}
+        <span class="btn btn-secondary btn-sm" style="pointer-events: none;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}" class="btn btn-outline btn-sm">Next</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Events — Organizer Console | AURA{% endblock %}
+{% block meta_description %}Manage and monitor your organized events, view attendance rosters, and operate gate check-ins.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container section-padding">
+  <div class="dashboard-header-bar mb-4">
+    <div>
+      <h1 class="page-title">Events Portfolio</h1>
+      <p class="page-subtitle">Manage listings, monitor ticket velocity, and launch gate operations.</p>
+    </div>
+
+    <div class="dashboard-actions-top">
+      <a href="{% url 'organizers:create_event' %}" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Create New Event</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="dashboard-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="dash-sidebar">
+      <a href="{% url 'organizers:dashboard' %}" class="dash-nav-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Overview Dashboard</span>
+      </a>
+
+      <a href="{% url 'organizers:manage_events' %}" class="dash-nav-item active">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>My Events Portfolio</span>
+      </a>
+
+      <a href="{% url 'organizers:create_event' %}" class="dash-nav-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Create 3D Event</span>
+      </a>
+    </aside>
+
+    <!-- Main Table Area -->
+    <div class="dash-main-content">
+      
+      <!-- Status Tabs Strip -->
+      <div class="status-tabs-strip mb-4">
+        <a href="{% url 'organizers:manage_events' %}?status=ALL" class="status-tab {% if status_filter == 'ALL' %}active{% endif %}">
+          All Events
+        </a>
+        <a href="{% url 'organizers:manage_events' %}?status=APPROVED" class="status-tab {% if status_filter == 'APPROVED' %}active{% endif %}">
+          🟢 Approved & Live
+        </a>
+        <a href="{% url 'organizers:manage_events' %}?status=PENDING" class="status-tab {% if status_filter == 'PENDING' %}active{% endif %}">
+          🟡 Pending Approval
+        </a>
+        <a href="{% url 'organizers:manage_events' %}?status=REJECTED" class="status-tab {% if status_filter == 'REJECTED' %}active{% endif %}">
+          🔴 Rejected
+        </a>
+        <a href="{% url 'organizers:manage_events' %}?status=DRAFT" class="status-tab {% if status_filter == 'DRAFT' %}active{% endif %}">
+          Drafts
+        </a>
+      </div>
+
+      <div class="dash-table-card">
+        <div class="table-responsive">
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Venue / Date</th>
+                <th>Tickets Sold</th>
+                <th>Approval Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ev in events %}
+                <tr>
+                  <td>
+                    <div class="table-event-cell">
+                      <strong>{{ ev.title }}</strong>
+                      <span class="text-xs text-muted">{{ ev.category.name }} • {{ ev.age_restriction }}</span>
+                      {% if ev.status == 'REJECTED' and ev.rejection_reason %}
+                        <div style="margin-top: 0.35rem; font-size: 0.75rem; color: #EF4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 4px; padding: 0.25rem 0.5rem;">
+                          <b>Rejection Reason:</b> {{ ev.rejection_reason }}
+                        </div>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td>
+                    <div>
+                      <span>{{ ev.event_date|date:"M d, Y • h:i A" }}</span>
+                      <p class="text-xs text-muted">{{ ev.venue.name }}</p>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="sales-progress-box">
+                      <strong class="text-white">{{ ev.tickets_sold_count }}</strong>
+                      <span class="text-xs text-muted">passes issued</span>
+                    </div>
+                  </td>
+                  <td>
+                    {% if ev.status == 'APPROVED' or ev.status == 'PUBLISHED' %}
+                      <span class="badge badge-success" style="font-size: 0.75rem;">🟢 APPROVED & LIVE</span>
+                    {% elif ev.status == 'PENDING' %}
+                      <span class="badge badge-warning" style="font-size: 0.75rem;">🟡 PENDING APPROVAL</span>
+                    {% elif ev.status == 'REJECTED' %}
+                      <span class="badge badge-danger" style="font-size: 0.75rem;">🔴 REJECTED</span>
+                    {% else %}
+                      <span class="badge badge-secondary" style="font-size: 0.75rem;">{{ ev.status }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="table-actions">
+                      {% if ev.status == 'APPROVED' or ev.status == 'PUBLISHED' %}
+                        <a href="{% url 'organizers:check_in' event_id=ev.id %}" class="btn btn-secondary btn-xs">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                          </svg>
+                          <span>Live Gate</span>
+                        </a>
+                      {% endif %}
+                      <a href="{% url 'organizers:event_attendees' event_id=ev.id %}" class="btn btn-outline btn-xs">
+                        <span>Roster</span>
+                      </a>
+                      <a href="{% url 'events:detail' slug=ev.slug %}" class="btn btn-outline btn-xs">
+                        <span>Preview</span>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="text-center py-5 text-muted">
+                    No events found matching the selected status.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

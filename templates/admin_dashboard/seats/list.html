@@ -1,0 +1,136 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Seats Inventory Matrix{% endblock %}
+{% block page_title %}Seats Inventory & Allocation{% endblock %}
+
+{% block extra_css %}
+<style>
+  .seat-tier-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--tier-color, #8B5CF6);
+  }
+  .seat-tier-label {
+    font-weight: 700;
+    color: var(--tier-color, #8B5CF6);
+  }
+</style>
+{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'admin_dashboard:events_list' %}" class="btn btn-outline btn-sm">Events Hub</a>
+{% endblock %}
+
+{% block content %}
+<!-- Search and Filter Bar -->
+<div class="admin-filter-bar" style="margin-bottom: 1.25rem;">
+  <form method="GET" action="{% url 'admin_dashboard:seats_list' %}" style="display: flex; gap: 0.75rem; width: 100%; flex-wrap: wrap;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search seat code (e.g. A1, B4)..." class="admin-search-input">
+    
+    <select name="event" class="form-select" style="width: auto; max-width: 240px; padding: 0.45rem 0.75rem; font-size: 0.85rem; background: var(--bg-surface-2); color: #FFF; border-color: var(--border-subtle);">
+      <option value="">All Events</option>
+      {% for ev in events %}
+        <option value="{{ ev.id }}" {% if selected_event == ev.id|stringformat:"i" %}selected{% endif %}>{{ ev.title }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="status" class="form-select" style="width: auto; padding: 0.45rem 0.75rem; font-size: 0.85rem; background: var(--bg-surface-2); color: #FFF; border-color: var(--border-subtle);">
+      <option value="">All Statuses</option>
+      <option value="AVAILABLE" {% if status_filter == 'AVAILABLE' %}selected{% endif %}>🟢 Available</option>
+      <option value="BOOKED" {% if status_filter == 'BOOKED' %}selected{% endif %}>🔴 Booked</option>
+      <option value="HELD" {% if status_filter == 'HELD' %}selected{% endif %}>🟡 Held</option>
+      <option value="BLOCKED" {% if status_filter == 'BLOCKED' %}selected{% endif %}>⚫ Blocked</option>
+    </select>
+
+    <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    <a href="{% url 'admin_dashboard:seats_list' %}" class="btn btn-outline btn-sm">Reset</a>
+  </form>
+</div>
+
+<!-- Seats Table -->
+<div class="admin-table-container">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Seat Identifier</th>
+        <th>Event</th>
+        <th>Ticket Tier</th>
+        <th>Grid Position</th>
+        <th>Accessibility</th>
+        <th>Status</th>
+        <th style="text-align: right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in page_obj %}
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="seat-tier-dot" style="--tier-color: {{ s.tier.color_code }};"></span>
+              <span style="font-weight: 800; font-size: 0.95rem; color: #FFF;">Row {{ s.row_label }} — Seat {{ s.seat_number }} ({{ s.seat_code }})</span>
+            </div>
+          </td>
+          <td>
+            <div style="font-weight: 600; color: #FFF;">{{ s.layout.event.title|truncatechars:30 }}</div>
+          </td>
+          <td>
+            <span class="seat-tier-label" style="--tier-color: {{ s.tier.color_code }};">{{ s.tier.name }} (${{ s.tier.price }})</span>
+          </td>
+          <td style="font-size: 0.8rem; color: var(--text-muted);">
+            Row {{ s.grid_row }}, Col {{ s.grid_col }}
+          </td>
+          <td>
+            {% if s.is_accessible %}
+              <span class="badge badge-primary" style="font-size: 0.7rem;">ADA Accessible</span>
+            {% else %}
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Standard</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if s.status == 'AVAILABLE' %}
+              <span class="badge badge-success" style="font-size: 0.7rem;">🟢 AVAILABLE</span>
+            {% elif s.status == 'BOOKED' %}
+              <span class="badge badge-danger" style="font-size: 0.7rem;">🔴 BOOKED</span>
+            {% elif s.status == 'HELD' %}
+              <span class="badge badge-warning" style="font-size: 0.7rem;">🟡 HELD</span>
+            {% else %}
+              <span class="badge badge-dark" style="font-size: 0.7rem;">BLOCKED</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <div style="display: inline-flex; gap: 0.35rem;">
+              <a href="{% url 'admin_dashboard:seat_detail' seat_id=s.id %}" class="admin-btn-action btn-action-view">View</a>
+              <a href="{% url 'admin_dashboard:seat_edit' seat_id=s.id %}" class="admin-btn-action btn-action-edit">Edit</a>
+              <a href="{% url 'admin_dashboard:seat_delete' seat_id=s.id %}" class="admin-btn-action btn-action-delete">Delete</a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-4 text-muted">No seats found matching your criteria.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pagination Bar -->
+  {% if page_obj.has_other_pages %}
+    <div class="admin-pagination">
+      <span style="font-size: 0.8rem; color: var(--text-muted);">
+        Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ total_count }} seats
+      </span>
+      <div style="display: flex; gap: 0.5rem;">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_event_id %}&event={{ selected_event_id }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-outline btn-sm">Previous</a>
+        {% endif %}
+        <span class="btn btn-secondary btn-sm" style="pointer-events: none;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_event_id %}&event={{ selected_event_id }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-outline btn-sm">Next</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

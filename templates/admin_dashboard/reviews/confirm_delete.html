@@ -1,0 +1,31 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Delete Review{% endblock %}
+{% block page_title %}Confirm Review Deletion{% endblock %}
+
+{% block content %}
+<div style="max-width: 540px; margin: 2rem auto;">
+  <div class="admin-table-container" style="padding: 2.5rem; text-align: center; border-color: rgba(239, 68, 68, 0.3);">
+    <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); color: #EF4444; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.25rem;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>
+    </div>
+
+    <h2 style="font-size: 1.35rem; font-weight: 800; color: #FFF; margin-bottom: 0.5rem;">Delete Review?</h2>
+    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+      Are you sure you want to delete the ⭐ {{ review.rating }}-star review for <b style="color: #FFF;">{{ review.event.title }}</b> written by <b style="color: #FFF;">{{ review.user.username }}</b>?
+    </p>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="{% url 'admin_dashboard:reviews_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-danger" style="background: #EF4444; border: none; color: #FFF;">
+          Yes, Delete Review
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

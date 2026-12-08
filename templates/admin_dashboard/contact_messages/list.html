@@ -1,0 +1,94 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Contact Inquiries{% endblock %}
+{% block page_title %}Contact Messages & Inquiries ({{ total_count }}){% endblock %}
+
+{% block content %}
+<!-- Filter Bar -->
+<div class="admin-filter-bar">
+  <form method="GET" action="{% url 'admin_dashboard:contact_messages_list' %}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search name, email, subject, text..." class="admin-search-input">
+
+    <select name="status" class="form-select" style="width: 140px; font-size: 0.85rem;" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      <option value="unread" {% if status_filter == 'unread' %}selected{% endif %}>Unread</option>
+      <option value="read" {% if status_filter == 'read' %}selected{% endif %}>Read</option>
+    </select>
+
+    <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    {% if query or status_filter %}
+      <a href="{% url 'admin_dashboard:contact_messages_list' %}" class="btn btn-outline btn-sm">Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Messages Table -->
+<div class="admin-table-container">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Sender</th>
+        <th>Email</th>
+        <th>Subject</th>
+        <th>Message Content</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th style="text-align: right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in page_obj %}
+        <tr style="{% if not m.is_read %}background: rgba(99, 102, 241, 0.04);{% endif %}">
+          <td>
+            <div style="font-weight: 700; color: #FFF;">{{ m.name }}</div>
+          </td>
+          <td><span style="color: var(--accent-cyan);">{{ m.email }}</span></td>
+          <td style="font-weight: 600; color: #FFF;">{{ m.subject|default:"General Inquiry" }}</td>
+          <td style="max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary);">
+            {{ m.message }}
+          </td>
+          <td>
+            {% if m.is_read %}
+              <span class="badge badge-secondary" style="font-size: 0.65rem;">READ</span>
+            {% else %}
+              <span class="badge badge-warning" style="font-size: 0.65rem;">UNREAD</span>
+            {% endif %}
+          </td>
+          <td style="font-size: 0.8rem; color: var(--text-muted);">{{ m.created_at|date:"M d, Y • h:i A" }}</td>
+          <td style="text-align: right;">
+            <div style="display: inline-flex; gap: 0.35rem;">
+              <a href="{% url 'admin_dashboard:contact_message_detail' message_id=m.id %}" class="admin-btn-action btn-action-view">View</a>
+              <a href="{% url 'admin_dashboard:contact_message_toggle_read' message_id=m.id %}" class="admin-btn-action btn-action-edit" title="Toggle Status">
+                {% if m.is_read %}Mark Unread{% else %}Mark Read{% endif %}
+              </a>
+              <a href="{% url 'admin_dashboard:contact_message_delete' message_id=m.id %}" class="admin-btn-action btn-action-delete">Delete</a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-4 text-muted">No contact inquiries found.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pagination Bar -->
+  {% if page_obj.has_other_pages %}
+    <div class="admin-pagination">
+      <span style="font-size: 0.8rem; color: var(--text-muted);">
+        Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ total_count }} inquiries
+      </span>
+      <div style="display: flex; gap: 0.5rem;">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-outline btn-sm">Previous</a>
+        {% endif %}
+        <span class="btn btn-secondary btn-sm" style="pointer-events: none;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-outline btn-sm">Next</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

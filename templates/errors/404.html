@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}404 — Page Not Found | AURA{% endblock %}
+
+{% block content %}
+<div class="container section-padding text-center">
+  <div class="error-page-card">
+    <div class="error-badge-box">
+      <span class="error-number">404</span>
+    </div>
+    <h1 class="error-title">Experience Not Found</h1>
+    <p class="error-desc">The page, event, or digital pass you requested does not exist or has been relocated.</p>
+    <div class="error-actions mt-4">
+      <a href="{% url 'core:home' %}" class="btn btn-primary">Return to Homepage</a>
+      <a href="{% url 'events:list' %}" class="btn btn-secondary">Discover Events</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

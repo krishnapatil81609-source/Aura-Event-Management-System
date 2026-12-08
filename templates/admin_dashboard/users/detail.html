@@ -1,0 +1,118 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}User: {{ target_user.username }}{% endblock %}
+{% block page_title %}User Profile: {{ target_user.username }}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'admin_dashboard:user_edit' user_id=target_user.id %}" class="btn btn-primary btn-sm">Edit User</a>
+  {% if target_user != request.user %}
+    <a href="{% url 'admin_dashboard:user_delete' user_id=target_user.id %}" class="btn btn-danger btn-sm" style="background: #EF4444; border: none; color: #FFF;">Delete User</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 320px 1fr; gap: 2rem;">
+  <!-- Left Column: User Summary Card -->
+  <div class="admin-table-container" style="padding: 1.75rem; height: fit-content;">
+    <div class="text-center mb-3">
+      <div class="admin-user-avatar" style="width: 64px; height: 64px; font-size: 1.5rem; margin: 0 auto 0.75rem auto;">
+        {{ target_user.username|make_list|first|upper }}
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 800; color: #FFF; margin-bottom: 0.2rem;">{{ target_user.get_display_name }}</h3>
+      <p style="font-size: 0.85rem; color: var(--accent-cyan);">@{{ target_user.username }}</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.75rem; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
+      <div>
+        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Email</span>
+        <div style="font-weight: 600; color: #FFF;">{{ target_user.email }}</div>
+      </div>
+      <div>
+        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Phone</span>
+        <div style="font-weight: 600; color: #FFF;">{{ target_user.phone|default:"Not specified" }}</div>
+      </div>
+      <div>
+        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Company</span>
+        <div style="font-weight: 600; color: #FFF;">{{ target_user.company_name|default:"Independent" }}</div>
+      </div>
+      <div>
+        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Joined</span>
+        <div style="font-weight: 600; color: #FFF;">{{ target_user.date_joined|date:"F d, Y • h:i A" }}</div>
+      </div>
+      <div>
+        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Status Badges</span>
+        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.25rem;">
+          {% if target_user.is_verified %}<span class="badge badge-success">Verified</span>{% endif %}
+          {% if target_user.is_staff %}<span class="badge badge-primary">Staff</span>{% endif %}
+          {% if target_user.is_organizer %}<span class="badge badge-secondary">Organizer</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: User's Orders & Reviews -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <!-- Recent Bookings -->
+    <div>
+      <h3 style="font-size: 1.05rem; font-weight: 800; color: #FFF; margin-bottom: 0.75rem;">Orders & Passes ({{ bookings.count }})</h3>
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Event</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+              <tr>
+                <td><span style="font-family: monospace; color: var(--accent-cyan); font-weight: 700;">#{{ b.booking_reference }}</span></td>
+                <td>{{ b.event.title }}</td>
+                <td style="font-weight: 700;">${{ b.total_amount }}</td>
+                <td><span class="badge badge-success">{{ b.payment_status }}</span></td>
+                <td style="font-size: 0.8rem; color: var(--text-muted);">{{ b.created_at|date:"M d, Y" }}</td>
+                <td><a href="{% url 'admin_dashboard:booking_detail' booking_id=b.id %}" class="admin-btn-action btn-action-view">View</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center py-3 text-muted">No orders found for this user.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Reviews -->
+    <div>
+      <h3 style="font-size: 1.05rem; font-weight: 800; color: #FFF; margin-bottom: 0.75rem;">Reviews Written ({{ reviews.count }})</h3>
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Rating</th>
+              <th>Review Text</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reviews %}
+              <tr>
+                <td>{{ r.event.title }}</td>
+                <td style="color: #F59E0B; font-weight: 700;">⭐ {{ r.rating }}/5</td>
+                <td style="max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.review_text }}</td>
+                <td style="font-size: 0.8rem; color: var(--text-muted);">{{ r.created_at|date:"M d, Y" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center py-3 text-muted">No reviews submitted by this user.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

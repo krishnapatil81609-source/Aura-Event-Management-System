@@ -1,0 +1,292 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Event: {{ event.title }}{% endblock %}
+{% block page_title %}{{ event.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .admin-seat-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .admin-seat-badge:hover {
+    transform: scale(1.15);
+    z-index: 10;
+  }
+  .admin-seat-badge.seat-state-booked {
+    background-color: #EF4444;
+    color: #FFFFFF;
+    border: 1px solid #DC2626;
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+  }
+  .admin-seat-badge.seat-state-available {
+    background-color: #10B981;
+    color: #FFFFFF;
+    border: 1px solid #059669;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.3);
+  }
+</style>
+{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'events:detail' slug=event.slug %}" target="_blank" class="btn btn-outline btn-sm">Preview Public Page ↗</a>
+  <a href="{% url 'admin_dashboard:event_edit' event_id=event.id %}" class="btn btn-primary btn-sm">Edit Event</a>
+  <a href="{% url 'admin_dashboard:event_delete' event_id=event.id %}" class="btn btn-danger btn-sm" style="background: #EF4444; border: none; color: #FFF;">Delete Event</a>
+{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 360px 1fr; gap: 2rem;">
+  <!-- Left Column: Event Specs & Media -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <div class="admin-table-container" style="padding: 1.5rem;">
+      {% if event.banner_image %}
+        <img src="{{ event.banner_image.url }}" alt="" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; margin-bottom: 1rem;">
+      {% endif %}
+
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Category & Venue</span>
+          <div style="font-weight: 700; color: #FFF;">{{ event.category.name }} • {{ event.venue.name }}</div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Date & Time</span>
+          <div style="font-weight: 600; color: #FFF;">{{ event.event_date|date:"l, F d, Y • h:i A" }}</div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Organizer</span>
+          <div style="font-weight: 600; color: var(--accent-cyan);">{{ event.organizer.get_display_name }} ({{ event.organizer.email }})</div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Seat Capacity</span>
+          <div style="font-size: 1rem; font-weight: 700; color: #FFF;">
+            <span style="color: var(--accent-emerald);">{{ avail_count }}</span> available / {{ seats_count }} total
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ticket Tiers Breakdown -->
+    <div class="admin-table-container" style="padding: 1.5rem;">
+      <h4 style="font-size: 0.95rem; font-weight: 800; color: #FFF; margin-bottom: 0.75rem;">Ticket Pricing Tiers</h4>
+      <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+        {% for t in tiers %}
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; background: rgba(255, 255, 255, 0.02); border-left: 3px solid #8B5CF6; border-radius: 4px;">
+            <div>
+              <div style="font-weight: 700; font-size: 0.85rem; color: #FFF;">{{ t.name }}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Capacity: {{ t.capacity }} passes</div>
+            </div>
+            <span style="font-weight: 800; color: #FFF;">${{ t.price }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Admin Seat Map, Recent Bookings & Reviews -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <!-- Admin Seat Inventory & Allocation Matrix -->
+    <div class="admin-table-container" style="padding: 1.5rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 800; color: #FFF; margin: 0;">Seat Inventory & Live Allocation</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">Inspect individual seat reservations and customer assignments</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 700; color: #10B981; background: rgba(16, 185, 129, 0.1); padding: 0.35rem 0.75rem; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.3);">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: #10B981;"></span>
+            Available: {{ avail_count }}
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 700; color: #EF4444; background: rgba(239, 68, 68, 0.1); padding: 0.35rem 0.75rem; border-radius: 6px; border: 1px solid rgba(239, 68, 68, 0.3);">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: #EF4444;"></span>
+            Booked: {{ booked_count }}
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 700; color: #FFF; background: rgba(255, 255, 255, 0.05); padding: 0.35rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-subtle);">
+            Total: {{ seats_count }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Grid of Seats -->
+      <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1.25rem; overflow-x: auto;">
+        <div style="text-align: center; margin-bottom: 1rem;">
+          <span style="font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); background: rgba(255,255,255,0.04); padding: 0.25rem 1rem; border-radius: 20px; border: 1px solid var(--border-subtle);">
+            STAGE / SCREEN FRONT
+          </span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; align-items: center;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 6px; width: 100%; max-width: 720px;">
+            {% for item in seats_with_booking %}
+              <div 
+                class="admin-seat-badge {% if item.seat.status == 'BOOKED' %}seat-state-booked{% else %}seat-state-available{% endif %}"
+                data-seat-code="{{ item.seat.seat_code }}"
+                data-seat-status="{{ item.seat.status }}"
+                data-seat-tier="{{ item.seat.tier.name }}"
+                data-seat-price="{{ item.seat.tier.price }}"
+                data-booked-by="{{ item.booked_by|default:'' }}"
+                data-user-email="{{ item.user_email|default:'' }}"
+                data-booking-ref="{{ item.booking_ref|default:'' }}"
+                data-booking-date="{{ item.booking_date|date:'M d, Y h:i A'|default:'' }}"
+              >
+                {{ item.seat.seat_code }}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected Seat Admin Inspector Card -->
+      <div id="adminSeatInspector" style="display: none; margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+              <span id="inspSeatCode" style="font-size: 1.1rem; font-weight: 800; color: #FFF;">-</span>
+              <span id="inspSeatBadge" class="badge badge-success" style="font-size: 0.75rem;">-</span>
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+              Tier: <span id="inspSeatTier" style="color: #FFF; font-weight: 600;">-</span> • Price: $<span id="inspSeatPrice" style="color: #10B981; font-weight: 700;">-</span>
+            </div>
+          </div>
+          <button type="button" id="btnCloseInspector" class="btn btn-outline btn-sm" style="padding: 0.2rem 0.5rem;">✕</button>
+        </div>
+        <div id="inspBookingInfo" style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.85rem;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+            <div><span style="color: var(--text-muted);">Booked By:</span> <strong id="inspBookedBy" style="color: #FFF;">-</strong></div>
+            <div><span style="color: var(--text-muted);">Email:</span> <span id="inspUserEmail" style="color: var(--accent-cyan);">-</span></div>
+            <div><span style="color: var(--text-muted);">Order Ref:</span> <span id="inspBookingRef" style="color: var(--accent-cyan); font-family: monospace;">-</span></div>
+            <div><span style="color: var(--text-muted);">Booked Date:</span> <span id="inspBookingDate" style="color: var(--text-muted);">-</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Orders for this event -->
+    <div>
+      <h3 style="font-size: 1.05rem; font-weight: 800; color: #FFF; margin-bottom: 0.75rem;">Orders for This Event ({{ bookings.count }})</h3>
+
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+              <tr>
+                <td><span style="font-family: monospace; color: var(--accent-cyan); font-weight: 700;">#{{ b.booking_reference }}</span></td>
+                <td>{{ b.billing_name|default:b.user.username }}</td>
+                <td style="font-weight: 700;">${{ b.total_amount }}</td>
+                <td><span class="badge badge-success">{{ b.payment_status }}</span></td>
+                <td style="font-size: 0.8rem; color: var(--text-muted);">{{ b.created_at|date:"M d, Y" }}</td>
+                <td><a href="{% url 'admin_dashboard:booking_detail' booking_id=b.id %}" class="admin-btn-action btn-action-view">View</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center py-3 text-muted">No orders for this event yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reviews for this event -->
+    <div>
+      <h3 style="font-size: 1.05rem; font-weight: 800; color: #FFF; margin-bottom: 0.75rem;">Attendee Reviews (⭐ {{ event.average_rating }})</h3>
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Reviewer</th>
+              <th>Rating</th>
+              <th>Review</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reviews %}
+              <tr>
+                <td style="font-weight: 600; color: #FFF;">{{ r.user.get_display_name }}</td>
+                <td style="color: #F59E0B; font-weight: 700;">⭐ {{ r.rating }}/5</td>
+                <td>{{ r.review_text }}</td>
+                <td style="font-size: 0.8rem; color: var(--text-muted);">{{ r.created_at|date:"M d, Y" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center py-3 text-muted">No reviews submitted yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const inspector = document.getElementById('adminSeatInspector');
+  const inspSeatCode = document.getElementById('inspSeatCode');
+  const inspSeatBadge = document.getElementById('inspSeatBadge');
+  const inspSeatTier = document.getElementById('inspSeatTier');
+  const inspSeatPrice = document.getElementById('inspSeatPrice');
+  const inspBookingInfo = document.getElementById('inspBookingInfo');
+  const inspBookedBy = document.getElementById('inspBookedBy');
+  const inspUserEmail = document.getElementById('inspUserEmail');
+  const inspBookingRef = document.getElementById('inspBookingRef');
+  const inspBookingDate = document.getElementById('inspBookingDate');
+  const btnClose = document.getElementById('btnCloseInspector');
+
+  if (btnClose) {
+    btnClose.addEventListener('click', () => {
+      inspector.style.display = 'none';
+    });
+  }
+
+  document.querySelectorAll('.admin-seat-badge').forEach(badge => {
+    badge.addEventListener('click', () => {
+      const code = badge.getAttribute('data-seat-code');
+      const status = badge.getAttribute('data-seat-status');
+      const tier = badge.getAttribute('data-seat-tier');
+      const price = badge.getAttribute('data-seat-price');
+      const bookedBy = badge.getAttribute('data-booked-by');
+      const email = badge.getAttribute('data-user-email');
+      const ref = badge.getAttribute('data-booking-ref');
+      const date = badge.getAttribute('data-booking-date');
+
+      inspSeatCode.textContent = `Seat ${code}`;
+      inspSeatTier.textContent = tier;
+      inspSeatPrice.textContent = price;
+
+      if (status === 'BOOKED') {
+        inspSeatBadge.className = 'badge badge-danger';
+        inspSeatBadge.textContent = '🔴 BOOKED';
+        inspBookingInfo.style.display = 'block';
+        inspBookedBy.textContent = bookedBy || 'Customer';
+        inspUserEmail.textContent = email || 'N/A';
+        inspBookingRef.textContent = ref ? `#${ref}` : 'N/A';
+        inspBookingDate.textContent = date || 'N/A';
+      } else {
+        inspSeatBadge.className = 'badge badge-success';
+        inspSeatBadge.textContent = '🟢 AVAILABLE';
+        inspBookingInfo.style.display = 'none';
+      }
+
+      inspector.style.display = 'block';
+    });
+  });
+});
+</script>
+{% endblock %}

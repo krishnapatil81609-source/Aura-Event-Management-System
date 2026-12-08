@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications Inbox — AURA Events{% endblock %}
+{% block meta_description %}View system updates, booking receipts, and event announcements.{% endblock %}
+
+{% block content %}
+<div class="container section-padding">
+  <div class="notifications-page-header">
+    <div>
+      <h1 class="page-title">Notifications</h1>
+      <p class="page-subtitle">Real-time alerts, booking confirmations, and event announcements.</p>
+    </div>
+
+    {% if notifications %}
+      <a href="{% url 'users:notifications' %}?action=mark_all_read" class="btn btn-secondary btn-sm">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>Mark All as Read</span>
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="notifications-list-wrapper mt-4">
+    {% for n in notifications %}
+      <div class="notification-item-card {% if not n.is_read %}unread{% endif %}" id="notif-{{ n.id }}">
+        <div class="notif-icon-box">
+          {% if n.notification_type == 'BOOKING' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          {% elif n.notification_type == 'SECURITY' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          {% elif n.notification_type == 'CHECKIN' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          {% else %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          {% endif %}
+        </div>
+
+        <div class="notif-content">
+          <div class="notif-header">
+            <h4 class="notif-title">{{ n.title }}</h4>
+            <span class="notif-time">{{ n.created_at|timesince }} ago</span>
+          </div>
+          <p class="notif-message">{{ n.message }}</p>
+          {% if n.link %}
+            <a href="{{ n.link }}" class="notif-link mt-2 inline-flex">
+              <span>View Details</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </a>
+          {% endif %}
+        </div>
+
+        {% if not n.is_read %}
+          <button class="btn-mark-read" onclick="markRead('{{ n.id }}')" title="Mark as read">
+            <span class="unread-dot"></span>
+          </button>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="empty-state-card">
+        <div class="empty-state-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </div>
+        <h3 class="empty-state-title">No notifications yet</h3>
+        <p class="empty-state-desc">You are all caught up! Booking updates, presale codes, and seat confirmations will appear here.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  async function markRead(notifId) {
+    try {
+      const res = await fetch(`/users/notifications/api/${notifId}/read/`);
+      const data = await res.json();
+      if (data.status === 'success') {
+        const card = document.getElementById(`notif-${notifId}`);
+        if (card) {
+          card.classList.remove('unread');
+          const dot = card.querySelector('.btn-mark-read');
+          if (dot) dot.remove();
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+</script>
+{% endblock %}

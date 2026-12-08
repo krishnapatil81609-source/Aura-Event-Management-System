@@ -1,0 +1,603 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Command Center{% endblock %} | AURA Executive</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <style>
+    :root {
+      --admin-sidebar-w: 270px;
+    }
+    
+    /* Dedicated Dark Theme Tokens for Admin Command Center */
+    body {
+      background-color: #0B0F19 !important;
+      color: #F8FAFC !important;
+    }
+
+    .admin-layout-wrapper {
+      --bg-base: #0B0F19;
+      --bg-surface: #111827;
+      --bg-surface-elevated: #1F2937;
+      --bg-surface-hover: #374151;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-medium: rgba(255, 255, 255, 0.16);
+      --border-focus: rgba(99, 102, 241, 0.5);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-inverse: #0B0F19;
+      --accent-primary: #6366F1;
+      --accent-cyan: #06B6D4;
+      --accent-emerald: #10B981;
+      --accent-amber: #F59E0B;
+      --accent-rose: #EF4444;
+
+      display: flex;
+      min-height: 100vh;
+      background: #0B0F19 !important;
+      color: #F8FAFC !important;
+    }
+
+    .admin-layout-wrapper h1,
+    .admin-layout-wrapper h2,
+    .admin-layout-wrapper h3,
+    .admin-layout-wrapper h4,
+    .admin-layout-wrapper h5,
+    .admin-layout-wrapper h6 {
+      color: #F8FAFC !important;
+    }
+
+    .admin-layout-wrapper p {
+      color: #94A3B8;
+    }
+
+    .admin-sidebar {
+      width: var(--admin-sidebar-w);
+      background: #0D1322;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+    }
+    .admin-sidebar-header {
+      padding: 1.5rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .admin-logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366F1, #8B5CF6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+    .admin-brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #FFF !important;
+      line-height: 1.2;
+    }
+    .admin-brand-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #06B6D4;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .admin-nav-group {
+      padding: 1.25rem 0.85rem;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .admin-nav-section-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #64748B;
+      padding: 0.75rem 0.75rem 0.25rem;
+    }
+    .admin-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      color: #94A3B8;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .admin-nav-link:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #FFF;
+      transform: translateX(3px);
+    }
+    .admin-nav-link.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.15));
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #FFF;
+      font-weight: 700;
+    }
+    .admin-nav-link.active svg {
+      color: #818CF8;
+    }
+    .admin-nav-badge {
+      margin-left: auto;
+      font-size: 0.7rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #818CF8;
+      font-weight: 700;
+    }
+    .admin-sidebar-footer {
+      padding: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .admin-user-card {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .admin-user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #4F46E5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #FFF;
+    }
+    .admin-main-viewport {
+      margin-left: var(--admin-sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .admin-topbar {
+      height: 68px;
+      background: rgba(13, 19, 34, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+    }
+    .admin-content-body {
+      padding: 2rem;
+      flex: 1;
+    }
+
+    /* Metric Cards in Dark Executive Mode */
+    .admin-layout-wrapper .metric-card {
+      background: #111827 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+      transition: all 0.2s ease;
+    }
+    .admin-layout-wrapper .metric-card:hover {
+      border-color: rgba(99, 102, 241, 0.45) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.15) !important;
+    }
+    .admin-layout-wrapper .metric-value {
+      color: #FFFFFF !important;
+      font-size: 1.85rem !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.02em;
+    }
+    .admin-layout-wrapper .metric-title {
+      color: #94A3B8 !important;
+      font-size: 0.75rem !important;
+      font-weight: 700 !important;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .admin-layout-wrapper .metric-card.has-pending {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), #111827) !important;
+      border-color: rgba(245, 158, 11, 0.5) !important;
+    }
+
+    /* Table Containers & High-Contrast Typography */
+    .admin-layout-wrapper .admin-table-container {
+      background: #111827 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+    }
+    .admin-layout-wrapper .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    .admin-layout-wrapper .admin-table th {
+      background: rgba(255, 255, 255, 0.03) !important;
+      padding: 0.95rem 1.25rem !important;
+      font-weight: 700 !important;
+      color: #94A3B8 !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+    }
+    .admin-layout-wrapper .admin-table td {
+      padding: 1rem 1.25rem !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+      color: #CBD5E1 !important;
+      vertical-align: middle;
+    }
+    .admin-layout-wrapper .admin-table tr:hover td {
+      background: rgba(255, 255, 255, 0.035) !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Action Buttons in Table */
+    .admin-btn-action {
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all 0.15s ease;
+    }
+    .btn-action-view { background: rgba(6, 182, 212, 0.15) !important; color: #38BDF8 !important; border: 1px solid rgba(6, 182, 212, 0.35) !important; }
+    .btn-action-view:hover { background: #06B6D4 !important; color: #FFF !important; }
+    .btn-action-edit { background: rgba(99, 102, 241, 0.15) !important; color: #A5B4FC !important; border: 1px solid rgba(99, 102, 241, 0.35) !important; }
+    .btn-action-edit:hover { background: #6366F1 !important; color: #FFF !important; }
+    .btn-action-delete { background: rgba(239, 68, 68, 0.15) !important; color: #FCA5A5 !important; border: 1px solid rgba(239, 68, 68, 0.35) !important; }
+    .btn-action-delete:hover { background: #EF4444 !important; color: #FFF !important; }
+
+    /* Admin Buttons */
+    .admin-layout-wrapper .btn-primary {
+      background: linear-gradient(135deg, #6366F1, #4F46E5) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(99, 102, 241, 0.6) !important;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35) !important;
+      font-weight: 600;
+    }
+    .admin-layout-wrapper .btn-primary:hover {
+      background: linear-gradient(135deg, #4F46E5, #4338CA) !important;
+      transform: translateY(-1px);
+    }
+    .admin-layout-wrapper .btn-secondary {
+      background: #1F2937 !important;
+      color: #F8FAFC !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+      font-weight: 600;
+    }
+    .admin-layout-wrapper .btn-secondary:hover {
+      background: #374151 !important;
+      border-color: rgba(255, 255, 255, 0.25) !important;
+      color: #FFF !important;
+    }
+    .admin-layout-wrapper .btn-outline {
+      background: rgba(255, 255, 255, 0.04) !important;
+      color: #F8FAFC !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      font-weight: 600;
+    }
+    .admin-layout-wrapper .btn-outline:hover {
+      background: rgba(99, 102, 241, 0.2) !important;
+      border-color: #6366F1 !important;
+      color: #A5B4FC !important;
+    }
+
+    /* Badges */
+    .admin-layout-wrapper .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+    .admin-layout-wrapper .badge-success {
+      background: rgba(16, 185, 129, 0.15) !important;
+      color: #34D399 !important;
+      border: 1px solid rgba(16, 185, 129, 0.35) !important;
+    }
+    .admin-layout-wrapper .badge-warning {
+      background: rgba(245, 158, 11, 0.15) !important;
+      color: #FBBF24 !important;
+      border: 1px solid rgba(245, 158, 11, 0.35) !important;
+    }
+    .admin-layout-wrapper .badge-danger,
+    .admin-layout-wrapper .badge-error {
+      background: rgba(239, 68, 68, 0.15) !important;
+      color: #F87171 !important;
+      border: 1px solid rgba(239, 68, 68, 0.35) !important;
+    }
+    .admin-layout-wrapper .badge-secondary {
+      background: rgba(255, 255, 255, 0.06) !important;
+      color: #CBD5E1 !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
+    .admin-layout-wrapper .badge-primary,
+    .admin-layout-wrapper .badge-info {
+      background: rgba(99, 102, 241, 0.15) !important;
+      color: #818CF8 !important;
+      border: 1px solid rgba(99, 102, 241, 0.35) !important;
+    }
+
+    /* Search & Filter Bar */
+    .admin-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .admin-layout-wrapper .admin-search-input,
+    .admin-layout-wrapper input[type="text"],
+    .admin-layout-wrapper input[type="email"],
+    .admin-layout-wrapper input[type="password"],
+    .admin-layout-wrapper input[type="number"],
+    .admin-layout-wrapper input[type="date"],
+    .admin-layout-wrapper input[type="datetime-local"],
+    .admin-layout-wrapper select,
+    .admin-layout-wrapper .form-select,
+    .admin-layout-wrapper .form-input,
+    .admin-layout-wrapper textarea {
+      background: #1F2937 !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 8px;
+      color: #FFFFFF !important;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.875rem;
+      outline: none;
+    }
+    .admin-layout-wrapper select option {
+      background: #1F2937 !important;
+      color: #FFFFFF !important;
+    }
+    .admin-layout-wrapper .admin-search-input:focus,
+    .admin-layout-wrapper select:focus,
+    .admin-layout-wrapper input:focus,
+    .admin-layout-wrapper textarea:focus {
+      border-color: #6366F1 !important;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+    }
+
+    .admin-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      background: rgba(0, 0, 0, 0.2);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: #CBD5E1;
+    }
+    @media (max-width: 992px) {
+      .admin-sidebar { transform: translateX(-100%); transition: transform 0.3s ease; }
+      .admin-sidebar.open { transform: translateX(0); }
+      .admin-main-viewport { margin-left: 0; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="admin-layout-wrapper">
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="admin-sidebar-header">
+        <div class="admin-logo-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="admin-brand-title">AURA ADMIN</div>
+          <div class="admin-brand-sub">Executive Hub</div>
+        </div>
+      </div>
+
+      <div class="admin-nav-group">
+        <div class="admin-nav-section-label">Core Operations</div>
+        
+        <a href="{% url 'admin_dashboard:dashboard' %}" class="admin-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard:users_list' %}" class="admin-nav-link {% if 'users' in request.path %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Users</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard:event_approvals' %}" class="admin-nav-link {% if 'events/approvals' in request.path %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+          <span>Event Approvals</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard:events_list' %}" class="admin-nav-link {% if 'events' in request.path and 'events/approvals' not in request.path %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>All Events</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard:seats_list' %}" class="admin-nav-link {% if 'seats' in request.path %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M9 12h6"></path>
+            <path d="M12 9v6"></path>
+          </svg>
+          <span>Seats Inventory</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard:bookings_list' %}" class="admin-nav-link {% if 'bookings' in request.path %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <span>Bookings & Orders</span>
+        </a>
+
+        <div class="admin-nav-section-label">Engagement & Feedback</div>
+
+        <a href="{% url 'admin_dashboard:reviews_list' %}" class="admin-nav-link {% if 'reviews' in request.path %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span>Reviews & Ratings</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard:notifications_list' %}" class="admin-nav-link {% if 'notifications' in request.path %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Notifications</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard:contact_messages_list' %}" class="admin-nav-link {% if 'contact-messages' in request.path %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          <span>Contact Messages</span>
+        </a>
+      </div>
+
+      <div class="admin-sidebar-footer">
+        <a href="{% url 'core:home' %}" class="btn btn-outline btn-sm btn-block" style="font-size: 0.8rem; justify-content: center;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back to Live Website</span>
+        </a>
+
+        <div class="admin-user-card">
+          <div class="admin-user-avatar">
+            {{ request.user.username|make_list|first|upper }}
+          </div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-weight: 700; font-size: 0.82rem; color: #FFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ request.user.get_display_name }}</div>
+            <div style="font-size: 0.7rem; color: var(--accent-emerald, #10B981); font-weight: 600;">Staff Administrator</div>
+          </div>
+          <a href="{% url 'admin_dashboard:logout' %}" title="Logout" style="color: #EF4444; padding: 4px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main-viewport">
+      <!-- Topbar Header -->
+      <header class="admin-topbar">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <h2 style="font-size: 1.15rem; font-weight: 800; color: #FFF; margin: 0;">
+            {% block page_title %}Overview{% endblock %}
+          </h2>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <span style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.7rem; background: rgba(16, 185, 129, 0.1); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 999px;">
+            <span style="width: 6px; height: 6px; border-radius: 50%; background: #10B981; box-shadow: 0 0 8px #10B981;"></span>
+            SQLite Live DB
+          </span>
+          {% block topbar_actions %}{% endblock %}
+        </div>
+      </header>
+
+      <!-- Alert Messages -->
+      <div class="container" style="padding-top: 1.25rem; padding-bottom: 0;">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}" style="margin-bottom: 1rem;">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <!-- Main Body -->
+      <div class="admin-content-body">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-cat-color]').forEach(el => {
+        const col = el.getAttribute('data-cat-color');
+        if (col && col.trim()) {
+          el.style.color = col;
+          el.style.borderColor = col + '40';
+        }
+      });
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

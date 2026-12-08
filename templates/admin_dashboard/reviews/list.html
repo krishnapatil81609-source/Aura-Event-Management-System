@@ -1,0 +1,101 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Reviews & Ratings{% endblock %}
+{% block page_title %}Attendee Reviews & Moderation ({{ total_count }}){% endblock %}
+
+{% block content %}
+<!-- Filter Bar -->
+<div class="admin-filter-bar">
+  <form method="GET" action="{% url 'admin_dashboard:reviews_list' %}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search reviewer, event, or review text..." class="admin-search-input">
+
+    <select name="rating" class="form-select" style="width: 140px; font-size: 0.85rem;" onchange="this.form.submit()">
+      <option value="">All Ratings</option>
+      <option value="5" {% if rating_filter == '5' %}selected{% endif %}>⭐ 5 Stars</option>
+      <option value="4" {% if rating_filter == '4' %}selected{% endif %}>⭐ 4 Stars</option>
+      <option value="3" {% if rating_filter == '3' %}selected{% endif %}>⭐ 3 Stars</option>
+      <option value="2" {% if rating_filter == '2' %}selected{% endif %}>⭐ 2 Stars</option>
+      <option value="1" {% if rating_filter == '1' %}selected{% endif %}>⭐ 1 Star</option>
+    </select>
+
+    <select name="event" class="form-select" style="width: 200px; font-size: 0.85rem;" onchange="this.form.submit()">
+      <option value="">All Events</option>
+      {% for ev in events %}
+        <option value="{{ ev.id }}" {% if selected_event_id == ev.id %}selected{% endif %}>{{ ev.title|truncatechars:28 }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    {% if query or rating_filter or selected_event_id %}
+      <a href="{% url 'admin_dashboard:reviews_list' %}" class="btn btn-outline btn-sm">Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Reviews Table -->
+<div class="admin-table-container">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Reviewer</th>
+        <th>Event</th>
+        <th>Rating</th>
+        <th>Feedback Text</th>
+        <th>Submitted Date</th>
+        <th style="text-align: right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in page_obj %}
+        <tr>
+          <td><span style="color: var(--text-muted); font-size: 0.8rem;">#{{ r.id }}</span></td>
+          <td>
+            <div style="font-weight: 700; color: #FFF;">{{ r.user.get_display_name }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ r.user.email }}</div>
+          </td>
+          <td>
+            <div style="font-weight: 600; color: #FFF;">{{ r.event.title|truncatechars:30 }}</div>
+          </td>
+          <td>
+            <span style="color: #F59E0B; font-weight: 800; font-size: 0.95rem;">⭐ {{ r.rating }}/5</span>
+          </td>
+          <td style="max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary);">
+            {{ r.review_text }}
+          </td>
+          <td style="font-size: 0.8rem; color: var(--text-muted);">{{ r.created_at|date:"M d, Y" }}</td>
+          <td style="text-align: right;">
+            <div style="display: inline-flex; gap: 0.35rem;">
+              <a href="{% url 'admin_dashboard:review_detail' review_id=r.id %}" class="admin-btn-action btn-action-view">View</a>
+              <a href="{% url 'admin_dashboard:review_edit' review_id=r.id %}" class="admin-btn-action btn-action-edit">Edit</a>
+              <a href="{% url 'admin_dashboard:review_delete' review_id=r.id %}" class="admin-btn-action btn-action-delete">Delete</a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-4 text-muted">No reviews found matching your search.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pagination Bar -->
+  {% if page_obj.has_other_pages %}
+    <div class="admin-pagination">
+      <span style="font-size: 0.8rem; color: var(--text-muted);">
+        Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ total_count }} reviews
+      </span>
+      <div style="display: flex; gap: 0.5rem;">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if selected_event_id %}&event={{ selected_event_id }}{% endif %}" class="btn btn-outline btn-sm">Previous</a>
+        {% endif %}
+        <span class="btn btn-secondary btn-sm" style="pointer-events: none;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if selected_event_id %}&event={{ selected_event_id }}{% endif %}" class="btn btn-outline btn-sm">Next</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

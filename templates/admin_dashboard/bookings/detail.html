@@ -1,0 +1,107 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Order #{{ booking.booking_reference }}{% endblock %}
+{% block page_title %}Order #{{ booking.booking_reference }}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'admin_dashboard:booking_edit' booking_id=booking.id %}" class="btn btn-primary btn-sm">Edit Status / Details</a>
+  <a href="{% url 'admin_dashboard:booking_delete' booking_id=booking.id %}" class="btn btn-danger btn-sm" style="background: #EF4444; border: none; color: #FFF;">Delete Order</a>
+{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 360px 1fr; gap: 2rem;">
+  <!-- Left Column: Customer & Transaction Info -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <div class="admin-table-container" style="padding: 1.75rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+        <span style="font-family: monospace; font-size: 1.2rem; font-weight: 800; color: var(--accent-cyan);">#{{ booking.booking_reference }}</span>
+        {% if booking.payment_status == 'PAID' %}
+          <span class="badge badge-success">PAID</span>
+        {% elif booking.payment_status == 'PENDING' %}
+          <span class="badge badge-warning">PENDING</span>
+        {% else %}
+          <span class="badge badge-danger">{{ booking.payment_status }}</span>
+        {% endif %}
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Customer Name</span>
+          <div style="font-weight: 700; color: #FFF;">{{ booking.billing_name }}</div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Customer Email</span>
+          <div style="color: #FFF;">{{ booking.contact_email }}</div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Contact Phone</span>
+          <div style="color: #FFF;">{{ booking.contact_phone|default:"None" }}</div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Payment Method</span>
+          <div style="font-weight: 600; color: #FFF;">{{ booking.get_payment_method_display }}</div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Order Date</span>
+          <div style="color: #FFF;">{{ booking.created_at|date:"F d, Y • h:i A" }}</div>
+        </div>
+        <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; margin-top: 0.25rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-secondary);">
+            <span>Service Fee</span>
+            <span>${{ booking.service_fee }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; color: #FFF; margin-top: 0.25rem;">
+            <span>Total Paid</span>
+            <span style="color: var(--accent-emerald);">${{ booking.total_amount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Digital Passes & Cryptographic QR Verification -->
+  <div>
+    <h3 style="font-size: 1.05rem; font-weight: 800; color: #FFF; margin-bottom: 0.75rem;">Digital Passes in This Order ({{ tickets.count }})</h3>
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Pass ID</th>
+            <th>Seat Allocation</th>
+            <th>Tier</th>
+            <th>Guest Name</th>
+            <th>Price Paid</th>
+            <th>QR Gate Check-in</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+            <tr>
+              <td><span style="font-family: monospace; font-size: 0.8rem; color: var(--text-muted);">{{ t.ticket_id }}</span></td>
+              <td>
+                {% if t.seat %}
+                  <span style="font-weight: 800; color: #FFF;">Row {{ t.seat.row_label }} — Seat {{ t.seat.seat_number }}</span>
+                {% else %}
+                  <span style="color: var(--text-muted);">General Admission</span>
+                {% endif %}
+              </td>
+              <td><span style="font-weight: 700; color: {{ t.tier.color_code }};">{{ t.tier.name }}</span></td>
+              <td style="font-weight: 600; color: #FFF;">{{ t.attendee_name }}</td>
+              <td style="font-weight: 700; color: #FFF;">${{ t.price_paid }}</td>
+              <td>
+                {% if t.is_used %}
+                  <span class="badge badge-primary" style="font-size: 0.7rem;">ADMITTED ({{ t.check_in_time|date:"h:i A" }})</span>
+                {% else %}
+                  <span class="badge badge-success" style="font-size: 0.7rem;">VALID / UNUSED</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center py-4 text-muted">No tickets found in this booking.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

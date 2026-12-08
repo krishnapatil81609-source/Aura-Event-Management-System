@@ -1,0 +1,37 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Inquiry from {{ contact_msg.name }}{% endblock %}
+{% block page_title %}Contact Inquiry Details{% endblock %}
+
+{% block topbar_actions %}
+  <a href="mailto:{{ contact_msg.email }}" class="btn btn-primary btn-sm">Reply by Email ✉️</a>
+  <a href="{% url 'admin_dashboard:contact_message_toggle_read' message_id=contact_msg.id %}" class="btn btn-secondary btn-sm">
+    {% if contact_msg.is_read %}Mark as Unread{% else %}Mark as Read{% endif %}
+  </a>
+  <a href="{% url 'admin_dashboard:contact_message_delete' message_id=contact_msg.id %}" class="btn btn-danger btn-sm" style="background: #EF4444; border: none; color: #FFF;">Delete Inquiry</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+  <div class="admin-table-container" style="padding: 2rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem; margin-bottom: 1.25rem;">
+      <div>
+        <h3 style="font-size: 1.25rem; font-weight: 800; color: #FFF; margin: 0;">{{ contact_msg.subject|default:"General Inquiry" }}</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">From: <b style="color: #FFF;">{{ contact_msg.name }}</b> ({{ contact_msg.email }})</p>
+      </div>
+      <span class="badge badge-success">REVIEWED</span>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 0.35rem;">Inquiry Message Content</span>
+      <div style="padding: 1.25rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-subtle); border-radius: 8px; color: #FFF; font-size: 0.95rem; line-height: 1.6;">
+        {{ contact_msg.message|linebreaks }}
+      </div>
+    </div>
+
+    <div style="font-size: 0.8rem; color: var(--text-muted);">
+      Received via Website Contact Form on {{ contact_msg.created_at|date:"F d, Y • h:i A" }}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify Email Address — AURA Events{% endblock %}
+{% block meta_description %}Enter the 6-digit verification code sent to your email to complete registration.{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+  <div class="auth-card-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="security-badge-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <h1 class="auth-title">Verify Your Email</h1>
+        <p class="auth-subtitle">
+          We sent a 6-digit security code to <strong>{{ user_email }}</strong>. Enter it below to activate your account.
+        </p>
+      </div>
+
+      <form action="{% url 'users:verify_otp' %}" method="POST" class="auth-form mt-4">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-error mb-3">
+            {{ form.non_field_errors.0 }}
+          </div>
+        {% endif %}
+
+        <div class="form-group text-center">
+          <label class="form-label text-center" for="{{ form.code.id_for_label }}">Enter 6-Digit Code</label>
+          {{ form.code }}
+          {% if form.code.errors %}
+            <span class="form-error text-center block mt-1">{{ form.code.errors.0 }}</span>
+          {% endif %}
+          <span class="text-xs text-muted mt-2 block">Code expires in 5 minutes</span>
+        </div>
+
+        <div class="auth-actions mt-4">
+          <button type="submit" class="btn btn-primary btn-block btn-lg">
+            <span>Verify & Activate Account</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- Resend Button Form -->
+      <div class="resend-box mt-4 text-center">
+        <p class="text-sm text-secondary">Didn't receive the email in your inbox or spam?</p>
+        <form action="{% url 'users:resend_otp' %}" method="POST" class="inline-block mt-2">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-sm">Resend Security Code</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

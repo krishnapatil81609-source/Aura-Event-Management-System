@@ -1,0 +1,29 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+  <div class="admin-table-container" style="padding: 2rem;">
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="form-group mb-3">
+        <label class="form-label">Star Rating *</label>
+        {{ form.rating }}
+      </div>
+
+      <div class="form-group mb-4">
+        <label class="form-label">Review Feedback Text *</label>
+        {{ form.review_text }}
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+        <a href="{% url 'admin_dashboard:reviews_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Review Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+  <div class="admin-table-container" style="padding: 2rem;">
+    <form method="POST">
+      {% csrf_token %}
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">Row Label *</label>
+          {{ form.row_label }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Seat Number *</label>
+          {{ form.seat_number }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label">Ticket Tier *</label>
+          {{ form.tier }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Inventory Status *</label>
+          {{ form.status }}
+        </div>
+      </div>
+
+      <div class="form-group mb-4">
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer;">
+          {{ form.is_accessible }}
+          <span>ADA Wheelchair Accessible Companion Seat</span>
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+        <a href="{% url 'admin_dashboard:seats_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Seat Attributes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

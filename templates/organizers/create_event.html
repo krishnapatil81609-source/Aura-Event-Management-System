@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create New 3D Experience — Organizer Console | AURA{% endblock %}
+{% block meta_description %}Publish a new event with automatic 3D spatial amphitheatre seat layout generation.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container section-padding">
+  <div class="dashboard-header-bar mb-4">
+    <div>
+      <a href="{% url 'organizers:dashboard' %}" class="back-link mb-2 inline-flex">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Back to Console</span>
+      </a>
+      <h1 class="page-title">Create New Experience</h1>
+      <p class="page-subtitle">Publish event details and seat capacity. An interactive 3D spatial seat map will be automatically constructed with your exact seat count.</p>
+    </div>
+  </div>
+
+  <form action="{% url 'organizers:create_event' %}" method="POST" enctype="multipart/form-data" class="create-event-form">
+    {% csrf_token %}
+
+    <div class="create-event-grid">
+      <!-- Left Main Form Column -->
+      <div class="create-event-main-col">
+        
+        <!-- Step 1: Core Event Info -->
+        <div class="content-panel">
+          <h2 class="panel-heading">1. General Information</h2>
+          <p class="panel-subheading">Provide compelling headline copy for your live production.</p>
+
+          <div class="form-group mt-3">
+            <label class="form-label" for="{{ form.title.id_for_label }}">Event Title *</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+              <span class="form-error">{{ form.title.errors.0 }}</span>
+            {% endif %}
+          </div>
+
+          <div class="form-group mt-3">
+            <label class="form-label" for="{{ form.category.id_for_label }}">Category *</label>
+            {{ form.category }}
+          </div>
+
+          <div class="form-group mt-3">
+            <label class="form-label" for="{{ form.short_description.id_for_label }}">Short Hook / Teaser (Max 300 Chars) *</label>
+            {{ form.short_description }}
+          </div>
+
+          <div class="form-group mt-3">
+            <label class="form-label" for="{{ form.description.id_for_label }}">Detailed Overview & Itinerary *</label>
+            {{ form.description }}
+          </div>
+        </div>
+
+        <!-- Step 2: Venue, Address & Google Maps Location -->
+        <div class="content-panel mt-4">
+          <div class="panel-header-flex">
+            <div>
+              <h2 class="panel-heading">2. Host Venue, Address & Google Maps Location</h2>
+              <p class="panel-subheading">Type your venue details, full physical address, city, and Google Maps location for your attendees.</p>
+            </div>
+          </div>
+
+          <div class="venue-location-card mt-3" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 1.5rem;">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="id_venue_name" style="font-weight: 700;">Host Venue / Location Name *</label>
+                {{ form.venue_name }}
+                {% if form.venue_name.errors %}<span class="form-error">{{ form.venue_name.errors.0 }}</span>{% endif %}
+                <span class="text-xs text-muted mt-1 block">e.g. Royal Mirage Grand Ballroom, Silicon Arena, Sunset Lawn</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="id_venue_city" style="font-weight: 700;">City / Region *</label>
+                {{ form.venue_city }}
+                {% if form.venue_city.errors %}<span class="form-error">{{ form.venue_city.errors.0 }}</span>{% endif %}
+                <span class="text-xs text-muted mt-1 block">e.g. New York, London, Mumbai, San Francisco</span>
+              </div>
+            </div>
+
+            <div class="form-group mt-3">
+              <label class="form-label" for="id_venue_address" style="font-weight: 700;">Full Physical Address / Landmark *</label>
+              {{ form.venue_address }}
+              {% if form.venue_address.errors %}<span class="form-error">{{ form.venue_address.errors.0 }}</span>{% endif %}
+              <span class="text-xs text-muted mt-1 block">e.g. 742 Evergreen Terrace, Sector 4, Opposite Tech City Metro</span>
+            </div>
+
+            <div class="form-group mt-3">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 0.5rem;">
+                <label class="form-label mb-0" for="id_google_maps_url" style="display: flex; align-items: center; gap: 0.4rem; font-weight: 700;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <span>Google Maps Location Link / Coordinates (Optional)</span>
+                </label>
+                <button type="button" id="btnPreviewMaps" class="btn btn-secondary btn-xs" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; padding: 0.25rem 0.65rem;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  Preview on Google Maps
+                </button>
+              </div>
+              {{ form.google_maps_url }}
+              {% if form.google_maps_url.errors %}<span class="form-error">{{ form.google_maps_url.errors.0 }}</span>{% endif %}
+              <span class="text-xs text-muted mt-1 block">Paste your Google Maps link or location URL (e.g. from Google Maps share). If left empty, Google Maps will automatically locate your address & city!</span>
+            </div>
+
+            <!-- Optional Saved Venues Preset Selector -->
+            <div class="mt-3 pt-3" style="border-top: 1px dashed rgba(255, 255, 255, 0.1);">
+              <label class="form-label text-xs text-muted" for="{{ form.venue.id_for_label }}">
+                Or choose from saved popular venues (autofills the location fields above):
+              </label>
+              {{ form.venue }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Schedule & Guidelines -->
+        <div class="content-panel mt-4">
+          <h2 class="panel-heading">3. Schedule & Atmosphere</h2>
+          <p class="panel-subheading">Define performance timestamps and attendee guidelines.</p>
+
+          <div class="form-grid-3 mt-3">
+            <div class="form-group">
+              <label class="form-label" for="{{ form.event_date.id_for_label }}">Event Date & Time *</label>
+              {{ form.event_date }}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ form.end_date.id_for_label }}">End Date & Time</label>
+              {{ form.end_date }}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ form.door_time.id_for_label }}">Doors Open Time</label>
+              {{ form.door_time }}
+            </div>
+          </div>
+
+          <div class="form-grid-2 mt-3">
+            <div class="form-group">
+              <label class="form-label" for="{{ form.age_restriction.id_for_label }}">Age Restriction</label>
+              {{ form.age_restriction }}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ form.dress_code.id_for_label }}">Dress Code / Atmosphere</label>
+              {{ form.dress_code }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Exact Seating Capacity Setup -->
+        <div class="content-panel mt-4">
+          <div class="panel-header-flex">
+            <div>
+              <h2 class="panel-heading">4. Seating Capacity (Exact 3D Map)</h2>
+              <p class="panel-subheading">Enter the exact total number of seats for this event. An interactive 3D spatial amphitheatre seat layout will be constructed with exactly this number of seats.</p>
+            </div>
+          </div>
+
+          <!-- Dedicated Dynamic Total Seats Input -->
+          <div style="background: rgba(79, 70, 229, 0.08); border: 1.5px solid rgba(79, 70, 229, 0.35); border-radius: 12px; padding: 1.5rem; margin-top: 1.25rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+              <div style="flex: 1; min-width: 260px;">
+                <label class="form-label" for="id_total_seats" style="font-weight: 800; color: #FFFFFF; font-size: 1.1rem; margin-bottom: 0.35rem; display: block;">
+                  Total Number of Seats *
+                </label>
+                <p class="text-sm text-secondary" style="margin: 0; line-height: 1.5;">
+                  Specify the exact seat count (e.g. 20, 50, 72, 100, 250, 500). The 3D amphitheatre layout will generate <strong>exactly this number of physical seats</strong> without any extra or missing seats.
+                </p>
+                <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-outline btn-xs quick-seat-btn" data-seats="30">30 Seats</button>
+                  <button type="button" class="btn btn-outline btn-xs quick-seat-btn" data-seats="50">50 Seats</button>
+                  <button type="button" class="btn btn-outline btn-xs quick-seat-btn" data-seats="72">72 Seats</button>
+                  <button type="button" class="btn btn-outline btn-xs quick-seat-btn" data-seats="100">100 Seats</button>
+                  <button type="button" class="btn btn-outline btn-xs quick-seat-btn" data-seats="200">200 Seats</button>
+                </div>
+              </div>
+              <div style="width: 200px; text-align: center;">
+                <div style="font-size: 0.75rem; color: var(--accent-cyan, #06B6D4); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.35rem;">
+                  Exact Capacity
+                </div>
+                <input type="number" name="total_seats" id="id_total_seats" class="form-input" min="1" max="5000" value="100" placeholder="100" required style="font-size: 1.5rem; font-weight: 900; text-align: center; border-color: var(--accent-primary, #6366F1); padding: 0.6rem; background: #0F172A; color: #FFF;">
+                <span class="text-xs text-muted mt-1 block" id="seat-breakdown-hint">100 Seats Mapped</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Sidebar: Banner Media & Publishing Controls -->
+      <aside class="create-event-sidebar-col">
+        <div class="content-panel sticky-panel">
+          <h3 class="panel-heading text-lg">Media & Status</h3>
+
+          <div class="form-group mt-3">
+            <label class="form-label" for="{{ form.banner_image.id_for_label }}">Promotional Banner Art</label>
+            {{ form.banner_image }}
+            <span class="text-xs text-muted mt-1 block">Recommended: 16:9 ratio (1920x1080) high resolution JPEG or PNG.</span>
+          </div>
+
+          <div class="form-group mt-4">
+            <label class="form-label" for="{{ form.status.id_for_label }}">Listing Status</label>
+            {{ form.status }}
+          </div>
+
+          <div class="spatial-info-box mt-4">
+            <div class="spatial-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+            </div>
+            <div>
+              <strong class="text-xs text-white">Automated 3D Engine:</strong>
+              <p class="text-xs text-muted">Upon submission, an amphitheatre seat grid with perspective transforms will be rendered for this venue with exactly your seat count.</p>
+            </div>
+          </div>
+
+          <div class="publish-actions mt-4">
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+              <span>Publish Experience</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Total Seats Controls
+  const totalSeatsInput = document.getElementById('id_total_seats');
+  const breakdownHint = document.getElementById('seat-breakdown-hint');
+
+  document.querySelectorAll('.quick-seat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (totalSeatsInput) {
+        totalSeatsInput.value = btn.dataset.seats;
+        updateSeatHint();
+      }
+    });
+  });
+
+  function updateSeatHint() {
+    if (!totalSeatsInput || !breakdownHint) return;
+    const n = parseInt(totalSeatsInput.value, 10);
+    if (n && n > 0) {
+      breakdownHint.innerText = `${n} Seats Mapped`;
+    }
+  }
+
+  if (totalSeatsInput) {
+    totalSeatsInput.addEventListener('input', updateSeatHint);
+    updateSeatHint();
+  }
+
+  // Venue & Google Maps Controls
+  const venueSelect = document.getElementById('id_venue_select') || document.querySelector('select[name="venue"]');
+  const venueNameInput = document.getElementById('id_venue_name');
+  const venueAddressInput = document.getElementById('id_venue_address');
+  const venueCityInput = document.getElementById('id_venue_city');
+  const googleMapsInput = document.getElementById('id_google_maps_url');
+  const btnPreviewMaps = document.getElementById('btnPreviewMaps');
+
+  const venuesLookup = {
+    {% for v in venues %}
+    "{{ v.id }}": {
+      "name": "{{ v.name|escapejs }}",
+      "address": "{{ v.address|escapejs }}",
+      "city": "{{ v.city|escapejs }}",
+      "maps_url": "{{ v.google_maps_url|default:''|escapejs }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  };
+
+  if (venueSelect) {
+    venueSelect.addEventListener('change', function() {
+      const vid = this.value;
+      if (vid && venuesLookup[vid]) {
+        if (venueNameInput) venueNameInput.value = venuesLookup[vid].name;
+        if (venueAddressInput) venueAddressInput.value = venuesLookup[vid].address;
+        if (venueCityInput) venueCityInput.value = venuesLookup[vid].city;
+        if (googleMapsInput && venuesLookup[vid].maps_url) {
+          googleMapsInput.value = venuesLookup[vid].maps_url;
+        }
+      }
+    });
+  }
+
+  if (btnPreviewMaps) {
+    btnPreviewMaps.addEventListener('click', function() {
+      let url = googleMapsInput ? googleMapsInput.value.trim() : '';
+      if (!url) {
+        const queryParts = [];
+        if (venueNameInput && venueNameInput.value.trim()) queryParts.push(venueNameInput.value.trim());
+        if (venueAddressInput && venueAddressInput.value.trim()) queryParts.push(venueAddressInput.value.trim());
+        if (venueCityInput && venueCityInput.value.trim()) queryParts.push(venueCityInput.value.trim());
+        if (queryParts.length > 0) {
+          url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(queryParts.join(', '));
+        } else {
+          url = 'https://www.google.com/maps';
+        }
+      }
+      window.open(url, '_blank');
+    });
+  }
+</script>
+{% endblock %}

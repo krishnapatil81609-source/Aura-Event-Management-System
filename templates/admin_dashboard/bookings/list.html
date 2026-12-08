@@ -1,0 +1,124 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Bookings & Orders{% endblock %}
+{% block page_title %}Orders & Passes Management ({{ total_count }}){% endblock %}
+
+{% block content %}
+<!-- Search & Filter Bar -->
+<div class="admin-filter-bar">
+  <form method="GET" action="{% url 'admin_dashboard:bookings_list' %}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search ref, buyer name, email..." class="admin-search-input">
+
+    <select name="status" class="form-select" style="width: 160px; font-size: 0.85rem;" onchange="this.form.submit()">
+      <option value="">All Payment Statuses</option>
+      <option value="PAID" {% if status_filter == 'PAID' %}selected{% endif %}>Paid / Confirmed</option>
+      <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
+      <option value="CANCELLED" {% if status_filter == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+      <option value="REFUNDED" {% if status_filter == 'REFUNDED' %}selected{% endif %}>Refunded</option>
+    </select>
+
+    <select name="event" class="form-select" style="width: 200px; font-size: 0.85rem;" onchange="this.form.submit()">
+      <option value="">All Events</option>
+      {% for ev in events %}
+        <option value="{{ ev.id }}" {% if selected_event_id == ev.id %}selected{% endif %}>{{ ev.title|truncatechars:28 }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    {% if query or status_filter or selected_event_id %}
+      <a href="{% url 'admin_dashboard:bookings_list' %}" class="btn btn-outline btn-sm">Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Bookings Table -->
+<div class="admin-table-container">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Order Ref</th>
+        <th>Customer</th>
+        <th>Event</th>
+        <th>Seats Reserved</th>
+        <th>Total Amount</th>
+        <th>Payment Status</th>
+        <th>Order Date</th>
+        <th style="text-align: right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in page_obj %}
+        <tr>
+          <td>
+            <span style="font-family: monospace; font-weight: 800; color: var(--accent-cyan);">#{{ b.booking_reference }}</span>
+          </td>
+          <td>
+            <div style="font-weight: 700; color: #FFF;">{{ b.billing_name|default:b.user.username }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ b.contact_email }}</div>
+          </td>
+          <td>
+            <div style="font-weight: 600; color: #FFF;">{{ b.event.title|truncatechars:26 }}</div>
+          </td>
+          <td>
+            <div style="display: flex; gap: 0.25rem; flex-wrap: wrap;">
+              {% for t in b.tickets.all %}
+                {% if t.seat %}
+                  <span class="badge badge-dark" style="font-size: 0.7rem;">{{ t.seat.seat_code }}</span>
+                {% else %}
+                  <span class="badge badge-dark" style="font-size: 0.7rem;">GA Tier</span>
+                {% endif %}
+              {% empty %}
+                <span class="text-muted text-xs">No passes</span>
+              {% endfor %}
+            </div>
+          </td>
+          <td style="font-weight: 800; color: #FFF;">${{ b.total_amount }}</td>
+          <td>
+            {% if b.payment_status == 'PAID' %}
+              <span class="badge badge-success">PAID</span>
+            {% elif b.payment_status == 'PENDING' %}
+              <span class="badge badge-warning">PENDING</span>
+            {% elif b.payment_status == 'CANCELLED' %}
+              <span class="badge badge-danger">CANCELLED</span>
+            {% elif b.payment_status == 'REFUNDED' %}
+              <span class="badge badge-secondary">REFUNDED</span>
+            {% else %}
+              <span class="badge badge-dark">{{ b.payment_status }}</span>
+            {% endif %}
+          </td>
+          <td style="font-size: 0.8rem; color: var(--text-muted);">{{ b.created_at|date:"M d, Y" }}</td>
+          <td style="text-align: right;">
+            <div style="display: inline-flex; gap: 0.35rem;">
+              <a href="{% url 'admin_dashboard:booking_detail' booking_id=b.id %}" class="admin-btn-action btn-action-view">View</a>
+              <a href="{% url 'admin_dashboard:booking_edit' booking_id=b.id %}" class="admin-btn-action btn-action-edit">Edit</a>
+              <a href="{% url 'admin_dashboard:booking_delete' booking_id=b.id %}" class="admin-btn-action btn-action-delete">Delete</a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-muted">No orders found matching your filters.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pagination Bar -->
+  {% if page_obj.has_other_pages %}
+    <div class="admin-pagination">
+      <span style="font-size: 0.8rem; color: var(--text-muted);">
+        Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ total_count }} orders
+      </span>
+      <div style="display: flex; gap: 0.5rem;">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if selected_event_id %}&event={{ selected_event_id }}{% endif %}" class="btn btn-outline btn-sm">Previous</a>
+        {% endif %}
+        <span class="btn btn-secondary btn-sm" style="pointer-events: none;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if selected_event_id %}&event={{ selected_event_id }}{% endif %}" class="btn btn-outline btn-sm">Next</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

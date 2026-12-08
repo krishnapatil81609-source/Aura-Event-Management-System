@@ -1,0 +1,195 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+
+{% block title %}Event Approvals Console{% endblock %}
+{% block page_title %}Event Moderation & Approvals Center{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'admin_dashboard:events_list' %}" class="btn btn-outline btn-sm">All Platform Events</a>
+  <a href="{% url 'admin_dashboard:event_create' %}" class="btn btn-primary btn-sm">+ Create Event</a>
+{% endblock %}
+
+{% block content %}
+<!-- Status Tabs Strip -->
+<div class="admin-filter-bar" style="margin-bottom: 1.25rem;">
+  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+    <a href="{% url 'admin_dashboard:event_approvals' %}?status=PENDING" class="btn btn-sm {% if status_filter == 'PENDING' %}btn-primary{% else %}btn-outline{% endif %}">
+      🟡 Pending Approval ({{ pending_count }})
+    </a>
+    <a href="{% url 'admin_dashboard:event_approvals' %}?status=APPROVED" class="btn btn-sm {% if status_filter == 'APPROVED' %}btn-primary{% else %}btn-outline{% endif %}">
+      🟢 Approved & Live ({{ approved_count }})
+    </a>
+    <a href="{% url 'admin_dashboard:event_approvals' %}?status=REJECTED" class="btn btn-sm {% if status_filter == 'REJECTED' %}btn-primary{% else %}btn-outline{% endif %}">
+      🔴 Rejected ({{ rejected_count }})
+    </a>
+    <a href="{% url 'admin_dashboard:event_approvals' %}?status=ALL" class="btn btn-sm {% if status_filter == 'ALL' %}btn-primary{% else %}btn-outline{% endif %}">
+      All Events
+    </a>
+  </div>
+
+  <form method="GET" action="{% url 'admin_dashboard:event_approvals' %}" style="display: flex; gap: 0.5rem;">
+    <input type="hidden" name="status" value="{{ status_filter }}">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search organizer, title, venue..." class="admin-search-input" style="width: 240px;">
+    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+  </form>
+</div>
+
+<!-- Approvals Table -->
+<div class="admin-table-container">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Event</th>
+        <th>Organizer</th>
+        <th>Venue & City</th>
+        <th>Event Date</th>
+        <th>Capacity / Price</th>
+        <th>Submitted</th>
+        <th>Status</th>
+        <th style="text-align: right; min-width: 220px;">Review Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in page_obj %}
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              {% if e.banner_image %}
+                <img src="{{ e.banner_image.url }}" alt="" style="width: 48px; height: 32px; object-fit: cover; border-radius: 4px;">
+              {% else %}
+                <div style="width: 48px; height: 32px; background: #1E293B; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: #64748B;">NO IMG</div>
+              {% endif %}
+              <div>
+                <div style="font-weight: 700; color: #FFF;">{{ e.title }}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ e.category.name }}</div>
+                {% if e.status == 'REJECTED' and e.rejection_reason %}
+                  <div style="font-size: 0.7rem; color: #EF4444; margin-top: 2px;">
+                    Reason: {{ e.rejection_reason|truncatechars:40 }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="font-weight: 600; color: #FFF;">{{ e.organizer.get_display_name }}</div>
+            <div style="font-size: 0.75rem; color: var(--accent-cyan);">{{ e.organizer.email }}</div>
+          </td>
+          <td>
+            <div style="font-weight: 600; color: #FFF;">{{ e.venue.name }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ e.venue.city }}</div>
+          </td>
+          <td>
+            <div style="font-weight: 600; color: #FFF;">{{ e.event_date|date:"M d, Y" }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ e.event_date|date:"h:i A" }}</div>
+          </td>
+          <td>
+            <div style="font-weight: 700; color: var(--accent-emerald);">{{ e.total_seats_count }} seats</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">from ${{ e.starting_price }}</div>
+          </td>
+          <td style="font-size: 0.8rem; color: var(--text-muted);">{{ e.created_at|date:"M d, H:i" }}</td>
+          <td>
+            {% if e.status == 'APPROVED' or e.status == 'PUBLISHED' %}
+              <span class="badge badge-success" style="font-size: 0.7rem;">🟢 APPROVED</span>
+            {% elif e.status == 'PENDING' %}
+              <span class="badge badge-warning" style="font-size: 0.7rem;">🟡 PENDING</span>
+            {% elif e.status == 'REJECTED' %}
+              <span class="badge badge-danger" style="font-size: 0.7rem;">🔴 REJECTED</span>
+            {% else %}
+              <span class="badge badge-secondary" style="font-size: 0.7rem;">{{ e.status }}</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <div style="display: inline-flex; gap: 0.35rem; align-items: center;">
+              <a href="{% url 'admin_dashboard:event_detail' event_id=e.id %}" class="admin-btn-action btn-action-view" title="Inspect Full Event & Seating">Inspect</a>
+
+              {% if e.status != 'APPROVED' and e.status != 'PUBLISHED' %}
+                <form method="POST" action="{% url 'admin_dashboard:event_approve' event_id=e.id %}" style="display: inline;" onsubmit="return confirm('Approve this event and publish live immediately?');">
+                  {% csrf_token %}
+                  <button type="submit" class="admin-btn-action" style="background: rgba(16, 185, 129, 0.2); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.4); cursor: pointer;">
+                    ✓ Approve
+                  </button>
+                </form>
+              {% endif %}
+
+              {% if e.status != 'REJECTED' %}
+                <button type="button" class="admin-btn-action btn-action-delete js-btn-reject" style="cursor: pointer;" data-event-id="{{ e.id }}" data-event-title="{{ e.title }}">
+                  ✕ Reject
+                </button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-5 text-muted">
+            No events found in this category.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pagination Bar -->
+  {% if page_obj.has_other_pages %}
+    <div class="admin-pagination">
+      <span style="font-size: 0.8rem; color: var(--text-muted);">
+        Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ total_count }} events
+      </span>
+      <div style="display: flex; gap: 0.5rem;">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}{% if query %}&q={{ query }}{% endif %}" class="btn btn-outline btn-sm">Previous</a>
+        {% endif %}
+        <span class="btn btn-secondary btn-sm" style="pointer-events: none;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}{% if query %}&q={{ query }}{% endif %}" class="btn btn-outline btn-sm">Next</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Reject Reason Modal -->
+<div id="rejectModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center;">
+  <div style="background: var(--bg-surface, #111827); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; width: 100%; max-width: 480px; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);">
+    <h3 style="font-size: 1.2rem; font-weight: 800; color: #FFF; margin-bottom: 0.5rem;">Reject Event</h3>
+    <p id="rejectModalTitle" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;"></p>
+
+    <form id="rejectForm" method="POST" action="">
+      {% csrf_token %}
+      <div class="form-group mb-3">
+        <label class="form-label" style="font-size: 0.85rem;">Rejection Reason (will be shown to organizer):</label>
+        <textarea name="rejection_reason" rows="3" class="form-textarea" placeholder="e.g. Incomplete event description, inappropriate content, venue scheduling conflict..." required></textarea>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnCancelReject">Cancel</button>
+        <button type="submit" class="btn btn-danger btn-sm" style="background: #EF4444; border: none; color: #FFF;">Submit Rejection</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('rejectModal');
+  const form = document.getElementById('rejectForm');
+  const title = document.getElementById('rejectModalTitle');
+  const cancelBtn = document.getElementById('btnCancelReject');
+
+  document.querySelectorAll('.js-btn-reject').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const eventId = btn.getAttribute('data-event-id');
+      const eventTitle = btn.getAttribute('data-event-title');
+      form.action = `/dashboard/admin/events/${eventId}/reject/`;
+      title.textContent = `Provide feedback for why "${eventTitle}" was not approved.`;
+      modal.style.display = 'flex';
+    });
+  });
+
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => {
+      modal.style.display = 'none';
+    });
+  }
+});
+</script>
+{% endblock %}

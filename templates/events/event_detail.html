@@ -1,0 +1,561 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ event.title }} — Live in 3D at {{ event.venue.name }} | AURA{% endblock %}
+{% block meta_description %}{{ event.short_description }}{% endblock %}
+
+{% block content %}
+<!-- Event Header Hero Showcase -->
+<div class="event-detail-hero">
+  <div class="event-hero-backdrop">
+    {% if event.banner_image %}
+      <img src="{{ event.banner_image.url }}" alt="{{ event.title }}" class="backdrop-img">
+    {% endif %}
+    <div class="backdrop-overlay"></div>
+  </div>
+
+  <div class="container event-hero-container">
+    <div class="event-hero-grid">
+      <!-- Left Poster / Media -->
+      <div class="event-hero-media tilt-card-wrapper">
+        <div class="event-poster-card">
+          {% if event.banner_image %}
+            <img src="{{ event.banner_image.url }}" alt="{{ event.title }}" class="event-poster-img">
+          {% else %}
+            <div class="event-poster-fallback">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+            </div>
+          {% endif %}
+          <div class="poster-badge-overlay">
+            <span class="badge badge-3d">3D Spatial Seating Available</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Event Info & Headline -->
+      <div class="event-hero-info">
+        <div class="event-meta-top">
+          <span class="event-category-tag" data-cat-color="{{ event.category.color }}">
+            {{ event.category.name }}
+          </span>
+          <div class="event-rating-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>{{ event.average_rating }}</span>
+            <span class="text-muted">({{ event.reviews_count }} reviews)</span>
+          </div>
+        </div>
+
+        <h1 class="event-detail-title">{{ event.title }}</h1>
+        <p class="event-detail-hook">{{ event.short_description }}</p>
+
+        <!-- Key Metrics Strip -->
+        <div class="event-meta-details-grid">
+          <div class="meta-detail-item">
+            <div class="meta-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <div>
+              <span class="meta-label">Date & Time</span>
+              <p class="meta-val">{{ event.event_date|date:"l, F d, Y" }}</p>
+              <p class="meta-subval">{{ event.event_date|date:"h:i A" }} {% if event.door_time %}(Doors: {{ event.door_time|time:"h:i A" }}){% endif %}</p>
+            </div>
+          </div>
+
+          <div class="meta-detail-item">
+            <div class="meta-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <div>
+              <span class="meta-label">Venue & Stage</span>
+              <p class="meta-val">{{ event.venue.name }}</p>
+              <p class="meta-subval">
+                {{ event.venue.address }}, {{ event.venue.city }}
+                <a href="{{ event.map_url }}" target="_blank" rel="noopener noreferrer" style="color: #6366F1; margin-left: 0.4rem; display: inline-flex; align-items: center; gap: 0.2rem; text-decoration: underline; font-size: 0.75rem;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  Google Maps
+                </a>
+              </p>
+            </div>
+          </div>
+
+          <div class="meta-detail-item">
+            <div class="meta-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </div>
+            <div>
+              <span class="meta-label">Presented By</span>
+              <p class="meta-val">{{ event.organizer.company_name|default:event.organizer.get_display_name }}</p>
+              <p class="meta-subval">Verified Event Host</p>
+            </div>
+          </div>
+
+          <div class="meta-detail-item">
+            <div class="meta-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <div>
+              <span class="meta-label">Admission & Dress</span>
+              <p class="meta-val">{{ event.age_restriction }}</p>
+              <p class="meta-subval">{{ event.dress_code|default:"Casual" }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="event-hero-actions">
+          <a href="{% url 'seating:select_seats' slug=event.slug %}" class="btn btn-primary btn-lg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+            <span>Open 3D Seat Map & Book</span>
+          </a>
+
+          <button class="btn btn-secondary btn-icon-with-text js-bookmark-btn {% if is_bookmarked %}bookmarked{% endif %}" data-event-id="{{ event.id }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="{% if is_bookmarked %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span class="btn-text">{% if is_bookmarked %}Saved to Vault{% else %}Save Event{% endif %}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Details Layout -->
+<div class="container section-padding">
+  <div class="event-layout-grid">
+    <!-- Left Main Column -->
+    <div class="event-main-col">
+      <!-- Section 1: Overview & Itinerary -->
+      <div class="content-panel">
+        <h2 class="panel-heading">About This Experience</h2>
+        <div class="event-long-desc">
+          {{ event.description|linebreaks }}
+        </div>
+      </div>
+
+      <!-- Section 2: Ticket Tiers & Perks -->
+      <div class="content-panel mt-4">
+        <h2 class="panel-heading">Ticket Tiers & Sightline Perks</h2>
+        <p class="panel-subheading">Choose your preferred tier or select exact individual seats on the interactive 3D map.</p>
+
+        <div class="tiers-pricing-grid">
+          {% for tier in tiers %}
+            <div class="tier-card-item" style="border-top: 3px solid {{ tier.color_code }};">
+              <div class="tier-card-header">
+                <div>
+                  <h3 class="tier-name">{{ tier.name }}</h3>
+                  <span class="tier-type-badge">{{ tier.get_tier_type_display }}</span>
+                </div>
+                <div class="tier-price-tag">
+                  <span class="price-val">${{ tier.price }}</span>
+                  <span class="price-tax">/ pass</span>
+                </div>
+              </div>
+
+              {% if tier.description %}
+                <p class="tier-perks-text">{{ tier.description }}</p>
+              {% endif %}
+
+              <div class="tier-card-footer">
+                <div class="tier-availability">
+                  <span class="avail-dot" style="background: {{ tier.color_code }};"></span>
+                  <span class="avail-text">{{ tier.available_count }} passes remaining</span>
+                </div>
+                <a href="{% url 'seating:select_seats' slug=event.slug %}" class="btn btn-outline btn-sm">
+                  Select 3D Seats
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Section 3: Venue Information & Google Maps Location -->
+      <div class="content-panel mt-4">
+        <div class="panel-header-flex">
+          <div>
+            <h2 class="panel-heading">Venue & Location Information</h2>
+            <p class="panel-subheading">Physical stage directions and interactive Google Map location.</p>
+          </div>
+          <a href="{{ event.map_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.45rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>Open in Google Maps</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+
+        <div class="venue-info-card">
+          <div class="venue-info-header">
+            <div>
+              <h3 class="venue-name">{{ event.venue.name }}</h3>
+              <p class="venue-address">{{ event.venue.address }}, {{ event.venue.city }}{% if event.venue.state %}, {{ event.venue.state }}{% endif %} {{ event.venue.postal_code }}</p>
+            </div>
+            <span class="badge badge-secondary">{{ event.venue.get_venue_type_display }}</span>
+          </div>
+
+          <div class="venue-specs-row">
+            <div class="spec-item">
+              <span class="spec-label">Capacity</span>
+              <span class="spec-val">{{ event.total_seats_count }} Seats</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Acoustics & Sound</span>
+              <span class="spec-val">Dolby Atmos / Spatial Array</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Accessibility</span>
+              <span class="spec-val">ADA Compliant & Companion Seating</span>
+            </div>
+          </div>
+
+          <!-- Embedded Interactive Google Map -->
+          {% if event.map_embed_url %}
+          <div class="venue-map-wrapper mt-4" style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); background: #0A0F1D; position: relative;">
+            <div style="padding: 0.75rem 1rem; background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid rgba(255, 255, 255, 0.06); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+              <span style="font-size: 0.82rem; font-weight: 600; color: #FFF; display: flex; align-items: center; gap: 0.4rem;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                Google Maps Live Location: {{ event.venue.name }} ({{ event.venue.city }})
+              </span>
+              <a href="{{ event.map_url }}" target="_blank" rel="noopener noreferrer" style="font-size: 0.75rem; color: #6366F1; text-decoration: underline; display: inline-flex; align-items: center; gap: 0.25rem;">
+                Get Directions
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </a>
+            </div>
+            <div style="height: 300px; width: 100%; position: relative;">
+              <iframe
+                title="Google Maps Location"
+                src="{{ event.map_embed_url }}"
+                width="100%"
+                height="100%"
+                style="border:0; filter: contrast(1.05) saturate(1.1);"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+              </iframe>
+              <div style="position: absolute; bottom: 12px; right: 12px;">
+                <a href="{{ event.map_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs" style="box-shadow: 0 4px 12px rgba(0,0,0,0.6); display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; padding: 0.35rem 0.75rem;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  Open in Full Google Maps
+                </a>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Section 4: Attendee Reviews & 1-5 Star Ratings -->
+      <div class="content-panel mt-4">
+        <div class="panel-header-flex">
+          <div>
+            <h2 class="panel-heading">Verified Attendee Reviews & Star Ratings</h2>
+            <p class="panel-subheading">Authentic feedback from verified event attendees.</p>
+          </div>
+        </div>
+
+        <!-- Rating Overview & Breakdown Matrix -->
+        <div class="rating-overview-grid" style="display: grid; grid-template-columns: 200px 1fr; gap: 2rem; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 1.5rem; margin-top: 1rem; align-items: center;">
+          <!-- Left Score Box -->
+          <div style="text-align: center; border-right: 1px solid rgba(255, 255, 255, 0.08); padding-right: 1.5rem;">
+            <div style="font-size: 3rem; font-weight: 900; color: #FFF; line-height: 1;">{{ event.average_rating }}</div>
+            <div style="display: flex; justify-content: center; gap: 2px; margin: 0.5rem 0;">
+              {% for i in "12345"|make_list %}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              {% endfor %}
+            </div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Based on {{ total_reviews }} ratings</span>
+          </div>
+
+          <!-- Right Distribution Bars -->
+          <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            {% for item in star_breakdown %}
+              <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.8rem;">
+                <span style="width: 48px; color: var(--text-secondary); font-weight: 600;">{{ item.star }} Stars</span>
+                <div style="flex: 1; height: 8px; background: rgba(255, 255, 255, 0.08); border-radius: 4px; overflow: hidden;">
+                  <div style="height: 100%; width: {{ item.percent }}%; background: linear-gradient(90deg, #F59E0B, #FBBF24); border-radius: 4px; transition: width 0.6s ease;"></div>
+                </div>
+                <span style="width: 32px; text-align: right; color: var(--text-muted); font-size: 0.75rem;">{{ item.count }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Post a 1-5 Star Review Form -->
+        {% if user.is_authenticated %}
+          <div class="review-submission-box" style="margin-top: 1.5rem; background: rgba(99, 102, 241, 0.04); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 12px; padding: 1.5rem;">
+            <h4 class="review-form-title" style="font-size: 1.1rem; font-weight: 800; color: #FFF; margin-bottom: 0.25rem;">
+              {% if user_review %}Edit Your Rating & Review{% else %}Leave a Rating & Review{% endif %}
+            </h4>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">Select from 1 to 5 stars and share your experience with other fans.</p>
+            
+            <form action="{% url 'events:submit_review' slug=event.slug %}" method="POST" id="starReviewForm">
+              {% csrf_token %}
+              <input type="hidden" name="rating" id="selectedStarRating" value="{{ user_review.rating|default:'5' }}">
+
+              <!-- Interactive 5-Star Selector -->
+              <div class="form-group mb-3">
+                <label class="form-label" style="font-weight: 700; font-size: 0.85rem;">Rate This Experience:</label>
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+                  <div id="starPickerContainer" style="display: inline-flex; gap: 6px; cursor: pointer;">
+                    {% for star in "12345"|make_list %}
+                      <button type="button" class="star-pick-btn" data-rating="{{ forloop.counter }}" style="background: none; border: none; padding: 2px; cursor: pointer; color: #F59E0B; transition: transform 0.15s ease;">
+                        <svg class="star-icon" width="28" height="28" viewBox="0 0 24 24" fill="{% if user_review and forloop.counter <= user_review.rating or not user_review and forloop.counter <= 5 %}#F59E0B{% else %}none{% endif %}" stroke="#F59E0B" stroke-width="2">
+                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                      </button>
+                    {% endfor %}
+                  </div>
+                  <span id="starRatingLabel" style="font-size: 0.85rem; font-weight: 700; color: #FBBF24; margin-left: 0.5rem;">
+                    {% if user_review %}
+                      {{ user_review.rating }} Stars
+                    {% else %}
+                      5.0 — Outstanding Experience
+                    {% endif %}
+                  </span>
+                </div>
+              </div>
+
+              <div class="form-group mb-3">
+                <label class="form-label" style="font-weight: 700; font-size: 0.85rem;">Your Feedback & Experience:</label>
+                {{ review_form.review_text }}
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 700;">
+                <span>{% if user_review %}Update My Review{% else %}Submit Review & Rating{% endif %}</span>
+              </button>
+            </form>
+          </div>
+        {% else %}
+          <div class="review-login-prompt" style="margin-top: 1.5rem; padding: 1.25rem; background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 8px; text-align: center;">
+            <p style="margin: 0; color: var(--text-secondary);"><a href="{% url 'users:login' %}?next={{ request.path }}" class="text-accent font-semibold">Sign in</a> to leave your 1 to 5 star rating and review for this event.</p>
+          </div>
+        {% endif %}
+
+        <!-- Reviews List -->
+        <div class="reviews-list mt-4">
+          {% for r in reviews %}
+            <div class="review-item" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 1.25rem; margin-bottom: 0.75rem;">
+              <div class="review-item-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <div class="reviewer-meta" style="display: flex; align-items: center; gap: 0.75rem;">
+                  <div class="reviewer-avatar" style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #6366F1, #8B5CF6); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #FFF; font-size: 0.85rem;">
+                    {{ r.user.get_display_name|make_list|first|upper }}
+                  </div>
+                  <div>
+                    <h4 class="reviewer-name" style="font-size: 0.9rem; font-weight: 700; color: #FFF; margin: 0;">{{ r.user.get_display_name }}</h4>
+                    <span class="review-date" style="font-size: 0.75rem; color: var(--text-muted);">{{ r.created_at|date:"M d, Y" }}</span>
+                  </div>
+                </div>
+                <div class="review-stars" style="display: flex; gap: 2px;">
+                  {% for i in "12345"|make_list %}
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="{% if forloop.counter <= r.rating %}#F59E0B{% else %}none{% endif %}" stroke="#F59E0B">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                  {% endfor %}
+                  <span style="font-size: 0.75rem; font-weight: 700; color: #F59E0B; margin-left: 4px;">{{ r.rating }}.0</span>
+                </div>
+              </div>
+              <p class="review-text" style="font-size: 0.85rem; color: var(--text-secondary); margin: 0; line-height: 1.5;">{{ r.review_text }}</p>
+            </div>
+          {% empty %}
+            <p class="text-muted text-sm py-3 text-center">No reviews submitted yet. Be the first to rate and review this experience!</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar Quick Booking Card -->
+    <aside class="event-sidebar-col">
+      <div class="sticky-booking-card">
+        <div class="sidebar-price-header">
+          <span class="text-muted text-sm">Passes starting at</span>
+          <h3 class="sidebar-price-val">${{ event.starting_price }}</h3>
+        </div>
+
+        <div class="sidebar-guarantees-list">
+          <div class="guarantee-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>Direct Primary Ticketing</span>
+          </div>
+          <div class="guarantee-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Cryptographic Gate Verification</span>
+          </div>
+          <div class="guarantee-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span>Interactive 3D Stage Visualizer</span>
+          </div>
+        </div>
+
+        <div class="sidebar-cta-box">
+          <a href="{% url 'seating:select_seats' slug=event.slug %}" class="btn btn-primary btn-block">
+            <span>Select 3D Seats Now</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <div class="sidebar-organizer-info">
+          <div class="org-avatar">
+            {{ event.organizer.company_name|default:event.organizer.username|make_list|first|upper }}
+          </div>
+          <div>
+            <h5 class="org-title">{{ event.organizer.company_name|default:event.organizer.get_display_name }}</h5>
+            <span class="org-tag">Official Promoter / Organizer</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Similar Recommended Experiences -->
+{% if similar_events %}
+<section class="section-padding bg-surface-subtle">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Similar Experiences You May Like</h2>
+        <p class="section-subtitle">More curated productions in {{ event.category.name }}.</p>
+      </div>
+    </div>
+
+    <div class="events-grid">
+      {% for sim in similar_events %}
+        <div class="tilt-card-wrapper">
+          <div class="event-card">
+            <div class="event-card-media">
+              {% if sim.banner_image %}
+                <img src="{{ sim.banner_image.url }}" alt="{{ sim.title }}" class="event-card-img" loading="lazy">
+              {% else %}
+                <div class="event-card-fallback-banner"></div>
+              {% endif %}
+            </div>
+            <div class="event-card-body">
+              <div class="event-meta-row">
+                <span class="event-category-tag" data-cat-color="{{ sim.category.color }}">
+                  {{ sim.category.name }}
+                </span>
+                <span class="event-date-chip">{{ sim.event_date|date:"M d, Y" }}</span>
+              </div>
+              <h3 class="event-card-title">
+                <a href="{% url 'events:detail' slug=sim.slug %}">{{ sim.title }}</a>
+              </h3>
+              <p class="event-venue-text">{{ sim.venue.name }} • {{ sim.venue.city }}</p>
+              <div class="event-card-footer">
+                <div class="event-price-box">
+                  <span class="price-label">From</span>
+                  <span class="price-amount">${{ sim.starting_price }}</span>
+                </div>
+                <a href="{% url 'events:detail' slug=sim.slug %}" class="btn btn-primary btn-sm">View Details</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const container = document.getElementById('starPickerContainer');
+  const ratingInput = document.getElementById('selectedStarRating');
+  const label = document.getElementById('starRatingLabel');
+
+  const ratingDescriptions = {
+    1: '1.0 — Poor Experience',
+    2: '2.0 — Fair / Below Average',
+    3: '3.0 — Good Experience',
+    4: '4.0 — Great Show',
+    5: '5.0 — Outstanding / Masterpiece'
+  };
+
+  if (container && ratingInput && label) {
+    const buttons = container.querySelectorAll('.star-pick-btn');
+
+    function updateStars(val, isHover) {
+      buttons.forEach(btn => {
+        const btnVal = parseInt(btn.getAttribute('data-rating'), 10);
+        const svg = btn.querySelector('.star-icon');
+        if (btnVal <= val) {
+          svg.setAttribute('fill', '#F59E0B');
+          svg.style.transform = isHover ? 'scale(1.15)' : 'scale(1)';
+        } else {
+          svg.setAttribute('fill', 'none');
+          svg.style.transform = 'scale(1)';
+        }
+      });
+      if (ratingDescriptions[val]) {
+        label.textContent = ratingDescriptions[val];
+      }
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('mouseenter', () => {
+        const val = parseInt(btn.getAttribute('data-rating'), 10);
+        updateStars(val, true);
+      });
+
+      btn.addEventListener('click', () => {
+        const val = parseInt(btn.getAttribute('data-rating'), 10);
+        ratingInput.value = val;
+        updateStars(val, false);
+      });
+    });
+
+    container.addEventListener('mouseleave', () => {
+      const currentVal = parseInt(ratingInput.value, 10) || 5;
+      updateStars(currentVal, false);
+    });
+  }
+});
+</script>
+{% endblock %}

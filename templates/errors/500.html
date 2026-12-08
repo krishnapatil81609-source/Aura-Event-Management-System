@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}500 — Server Encountered an Error | AURA{% endblock %}
+
+{% block content %}
+<div class="container section-padding text-center">
+  <div class="error-page-card">
+    <div class="error-badge-box">
+      <span class="error-number">500</span>
+    </div>
+    <h1 class="error-title">Internal System Error</h1>
+    <p class="error-desc">We experienced an unexpected anomaly while executing this spatial calculation. Our engineers have been alerted.</p>
+    <div class="error-actions mt-4">
+      <a href="{% url 'core:home' %}" class="btn btn-primary">Return to Safety</a>
+      <a href="{% url 'events:list' %}" class="btn btn-secondary">Explore Events</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
