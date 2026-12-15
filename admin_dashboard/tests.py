@@ -79,7 +79,10 @@ class AdminDashboardAndApprovalTests(TestCase):
             'venue': self.venue.id,
             'short_description': 'Electronic music fest',
             'description': 'Full 2-day music festival',
-            'event_date': (timezone.now() + timezone.timedelta(days=15)).strftime('%Y-%m-%dT%H:%M'),
+            'start_date': (timezone.localdate() + timezone.timedelta(days=15)).isoformat(),
+            'start_time': '10:00',
+            'end_date': (timezone.localdate() + timezone.timedelta(days=15)).isoformat(),
+            'end_time': '12:00',
             'total_rows': 6,
             'seats_per_row': 10,
         }

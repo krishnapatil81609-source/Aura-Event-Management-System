@@ -69,6 +69,22 @@ class AdminUserForm(forms.ModelForm):
 
 class AdminEventForm(forms.ModelForm):
     """Admin form for creating and editing events."""
+    start_date = forms.DateField(
+        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-input'}),
+        input_formats=['%Y-%m-%d']
+    )
+    start_time = forms.TimeField(
+        widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-input'}),
+        input_formats=['%H:%M']
+    )
+    end_date = forms.DateField(
+        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-input'}),
+        input_formats=['%Y-%m-%d']
+    )
+    end_time = forms.TimeField(
+        widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-input'}),
+        input_formats=['%H:%M']
+    )
     venue = forms.ModelChoiceField(
         queryset=Venue.objects.all(),
         required=False,
@@ -94,15 +110,6 @@ class AdminEventForm(forms.ModelForm):
         required=False,
         widget=forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'https://maps.google.com/... or Google Maps share URL', 'id': 'id_google_maps_url'}),
         help_text="Google Maps URL or location link"
-    )
-    event_date = forms.DateTimeField(
-        widget=forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-input'}),
-        input_formats=['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M', '%Y-%m-%d %H:%M:%S']
-    )
-    end_date = forms.DateTimeField(
-        required=False,
-        widget=forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-input'}),
-        input_formats=['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M', '%Y-%m-%d %H:%M:%S']
     )
     door_time = forms.TimeField(
         required=False,
@@ -132,7 +139,7 @@ class AdminEventForm(forms.ModelForm):
         fields = [
             'title', 'slug', 'organizer', 'category', 'venue',
             'short_description', 'description', 'banner_image',
-            'event_date', 'end_date', 'door_time',
+            'start_date', 'start_time', 'end_date', 'end_time', 'door_time',
             'age_restriction', 'dress_code', 'status',
             'is_featured', 'is_trending', 'google_maps_url'
         ]

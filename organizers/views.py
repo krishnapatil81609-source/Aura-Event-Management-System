@@ -214,11 +214,21 @@ def create_event_view(request):
 
     categories = Category.objects.all()
     venues = Venue.objects.all()
+    venues_lookup = {
+        str(venue.id): {
+            'name': venue.name,
+            'address': venue.address,
+            'city': venue.city,
+            'maps_url': venue.google_maps_url,
+        }
+        for venue in venues
+    }
 
     return render(request, 'organizers/create_event.html', {
         'form': form,
         'categories': categories,
-        'venues': venues
+        'venues': venues,
+        'venues_lookup': venues_lookup,
     })
 
 

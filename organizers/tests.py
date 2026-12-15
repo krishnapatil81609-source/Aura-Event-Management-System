@@ -2,6 +2,8 @@ from decimal import Decimal
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.utils import timezone
+from admin_dashboard.forms import AdminEventForm
+from events.forms import EventForm
 from users.models import User
 from events.models import Event, Category, Venue, TicketTier
 from bookings.models import Booking, Ticket
@@ -23,6 +25,8 @@ class OrganizerTests(TestCase):
     def test_create_event_view_persists_event_tiers_and_seat_layout(self):
         self.client.force_login(self.organizer)
         url = reverse('organizers:create_event')
+        start_date = timezone.localdate() + timezone.timedelta(days=30)
+        end_date = start_date + timezone.timedelta(days=1)
         
         event_data = {
             'title': 'Quantum AI Expo 2026',
@@ -30,7 +34,10 @@ class OrganizerTests(TestCase):
             'venue': self.venue.id,
             'short_description': 'Futuristic AI event',
             'description': 'Full deep dive into quantum computing and generative agents.',
-            'event_date': (timezone.now() + timezone.timedelta(days=30)).strftime('%Y-%m-%dT%H:%M'),
+            'start_date': start_date.isoformat(),
+            'start_time': '09:30',
+            'end_date': end_date.isoformat(),
+            'end_time': '16:45',
             'status': 'PUBLISHED',
             'tier_name[]': ['VIP Diamond', 'Standard Pass'],
             'tier_type[]': ['VIP', 'STANDARD'],
@@ -39,13 +46,29 @@ class OrganizerTests(TestCase):
             'tier_color[]': ['#8B5CF6', '#10B981']
         }
         response = self.client.post(url, event_data)
-        self.assertRedirects(response, reverse('organizers:events'))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response['Location'], reverse('organizers:events'))
 
         # Verify Event exists in SQLite DB with PENDING status for approval
         event = Event.objects.filter(title='Quantum AI Expo 2026').first()
         self.assertIsNotNone(event)
         self.assertEqual(event.organizer, self.organizer)
         self.assertEqual(event.status, 'PENDING')
+        self.assertEqual(event.start_date, start_date)
+        self.assertEqual(event.start_time.strftime('%H:%M'), '09:30')
+        self.assertEqual(event.end_date, end_date)
+        self.assertEqual(event.end_time.strftime('%H:%M'), '16:45')
+        self.assertEqual(timezone.localtime(event.event_date).date(), start_date)
+        edit_form = EventForm(instance=event)
+        self.assertEqual(edit_form['start_date'].value(), start_date)
+        self.assertEqual(edit_form['start_time'].value().strftime('%H:%M'), '09:30')
+        self.assertEqual(edit_form['end_date'].value(), end_date)
+        self.assertEqual(edit_form['end_time'].value().strftime('%H:%M'), '16:45')
+        admin_edit_form = AdminEventForm(instance=event)
+        self.assertEqual(admin_edit_form['start_date'].value(), start_date)
+        self.assertEqual(admin_edit_form['start_time'].value().strftime('%H:%M'), '09:30')
+        self.assertEqual(admin_edit_form['end_date'].value(), end_date)
+        self.assertEqual(admin_edit_form['end_time'].value().strftime('%H:%M'), '16:45')
 
         # Verify Tiers exist in DB
         self.assertEqual(event.tiers.count(), 2)
@@ -53,6 +76,50 @@ class OrganizerTests(TestCase):
         # Verify 3D Seat Layout & Seats auto-generated in DB
         self.assertTrue(hasattr(event, 'seat_layout'))
         self.assertTrue(event.seat_layout.seats.count() > 0)
+
+    def test_event_schedule_rejects_past_start_date_and_invalid_end(self):
+        future_date = timezone.localdate() + timezone.timedelta(days=2)
+        form_data = {
+            'title': 'Schedule Validation Event',
+            'category': self.category.id,
+            'venue': self.venue.id,
+            'venue_name': '',
+            'short_description': 'Schedule validation',
+            'description': 'Testing schedule validation.',
+            'start_date': (timezone.localdate() - timezone.timedelta(days=1)).isoformat(),
+            'start_time': '10:00',
+            'end_date': future_date.isoformat(),
+            'end_time': '11:00',
+        }
+        form = EventForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('start_date', form.errors)
+
+        form_data['start_date'] = future_date.isoformat()
+        form_data['end_date'] = (future_date - timezone.timedelta(days=1)).isoformat()
+        form = EventForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('end_date', form.errors)
+
+        form_data['end_date'] = future_date.isoformat()
+        form_data['end_time'] = '10:00'
+        form = EventForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('end_time', form.errors)
+
+    def test_event_schedule_fields_are_required_native_inputs(self):
+        form = EventForm()
+        expected_types = {
+            'start_date': 'date',
+            'start_time': 'time',
+            'end_date': 'date',
+            'end_time': 'time',
+        }
+        for field_name, input_type in expected_types.items():
+            field = form[field_name]
+            self.assertTrue(field.field.required)
+            self.assertEqual(field.field.widget.input_type, input_type)
+            self.assertIn('required', field.as_widget())
 
     def test_gate_check_in_api_validates_and_admits_ticket(self):
         self.client.force_login(self.organizer)

@@ -65,8 +65,11 @@
             </div>
             <div>
               <span class="meta-label">Date & Time</span>
-              <p class="meta-val">{{ event.event_date|date:"l, F d, Y" }}</p>
-              <p class="meta-subval">{{ event.event_date|date:"h:i A" }} {% if event.door_time %}(Doors: {{ event.door_time|time:"h:i A" }}){% endif %}</p>
+              <p class="meta-val">{% if event.start_date %}{{ event.start_date|date:"l, F d, Y" }}{% else %}{{ event.event_date|date:"l, F d, Y" }}{% endif %}</p>
+              <p class="meta-subval">{% if event.start_time %}{{ event.start_time|time:"h:i A" }}{% else %}{{ event.event_date|date:"h:i A" }}{% endif %}{% if event.door_time %} (Doors: {{ event.door_time|time:"h:i A" }}){% endif %}</p>
+              {% if event.end_date and event.end_time %}
+                <p class="meta-subval">Ends {{ event.end_date|date:"l, F d, Y" }} at {{ event.end_time|time:"h:i A" }}</p>
+              {% endif %}
             </div>
           </div>
 

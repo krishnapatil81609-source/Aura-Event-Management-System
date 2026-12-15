@@ -123,20 +123,33 @@
 
         <!-- Step 3: Schedule & Guidelines -->
         <div class="content-panel mt-4">
-          <h2 class="panel-heading">3. Schedule & Atmosphere</h2>
+          <h2 class="panel-heading">3. Event Schedule & Atmosphere</h2>
           <p class="panel-subheading">Define performance timestamps and attendee guidelines.</p>
 
-          <div class="form-grid-3 mt-3">
+          <div class="form-grid-2 mt-3">
             <div class="form-group">
-              <label class="form-label" for="{{ form.event_date.id_for_label }}">Event Date & Time *</label>
-              {{ form.event_date }}
+              <label class="form-label" for="{{ form.start_date.id_for_label }}">Start Date *</label>
+              {{ form.start_date }}
+              {% if form.start_date.errors %}<span class="form-error">{{ form.start_date.errors.0 }}</span>{% endif %}
             </div>
-
             <div class="form-group">
-              <label class="form-label" for="{{ form.end_date.id_for_label }}">End Date & Time</label>
+              <label class="form-label" for="{{ form.start_time.id_for_label }}">Start Time *</label>
+              {{ form.start_time }}
+              {% if form.start_time.errors %}<span class="form-error">{{ form.start_time.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ form.end_date.id_for_label }}">End Date *</label>
               {{ form.end_date }}
+              {% if form.end_date.errors %}<span class="form-error">{{ form.end_date.errors.0 }}</span>{% endif %}
             </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ form.end_time.id_for_label }}">End Time *</label>
+              {{ form.end_time }}
+              {% if form.end_time.errors %}<span class="form-error">{{ form.end_time.errors.0 }}</span>{% endif %}
+            </div>
+          </div>
 
+          <div class="form-grid-2 mt-3">
             <div class="form-group">
               <label class="form-label" for="{{ form.door_time.id_for_label }}">Doors Open Time</label>
               {{ form.door_time }}
@@ -242,6 +255,7 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ venues_lookup|json_script:"venues-lookup" }}
 <script>
   // Total Seats Controls
   const totalSeatsInput = document.getElementById('id_total_seats');
@@ -277,16 +291,8 @@
   const googleMapsInput = document.getElementById('id_google_maps_url');
   const btnPreviewMaps = document.getElementById('btnPreviewMaps');
 
-  const venuesLookup = {
-    {% for v in venues %}
-    "{{ v.id }}": {
-      "name": "{{ v.name|escapejs }}",
-      "address": "{{ v.address|escapejs }}",
-      "city": "{{ v.city|escapejs }}",
-      "maps_url": "{{ v.google_maps_url|default:''|escapejs }}"
-    }{% if not forloop.last %},{% endif %}
-    {% endfor %}
-  };
+  const venuesLookupElement = document.getElementById('venues-lookup');
+  const venuesLookup = venuesLookupElement ? JSON.parse(venuesLookupElement.textContent) : {};
 
   if (venueSelect) {
     venueSelect.addEventListener('change', function() {

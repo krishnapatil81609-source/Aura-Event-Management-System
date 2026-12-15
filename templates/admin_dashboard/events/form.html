@@ -79,15 +79,30 @@
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem;">
         <div class="form-group">
-          <label class="form-label">Event Start Date & Time *</label>
-          {{ form.event_date }}
+          <label class="form-label" for="{{ form.start_date.id_for_label }}">Start Date *</label>
+          {{ form.start_date }}
+          {% if form.start_date.errors %}<span class="form-error">{{ form.start_date.errors.0 }}</span>{% endif %}
         </div>
         <div class="form-group">
-          <label class="form-label">End Date & Time</label>
+          <label class="form-label" for="{{ form.start_time.id_for_label }}">Start Time *</label>
+          {{ form.start_time }}
+          {% if form.start_time.errors %}<span class="form-error">{{ form.start_time.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.end_date.id_for_label }}">End Date *</label>
           {{ form.end_date }}
+          {% if form.end_date.errors %}<span class="form-error">{{ form.end_date.errors.0 }}</span>{% endif %}
         </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.end_time.id_for_label }}">End Time *</label>
+          {{ form.end_time }}
+          {% if form.end_time.errors %}<span class="form-error">{{ form.end_time.errors.0 }}</span>{% endif %}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem;">
         <div class="form-group">
           <label class="form-label">Doors Open Time</label>
           {{ form.door_time }}

@@ -1,5 +1,7 @@
 import os
+from datetime import datetime
 from django.db import models
+from django.core.exceptions import ValidationError
 from django.utils.text import slugify
 from django.utils import timezone
 from django.conf import settings
@@ -110,7 +112,10 @@ class Event(models.Model):
     banner_image = models.ImageField(upload_to='events/banners/', blank=True, null=True)
     
     event_date = models.DateTimeField(help_text="Start date & time")
-    end_date = models.DateTimeField(blank=True, null=True, help_text="End date & time")
+    start_date = models.DateField(blank=True, null=True)
+    start_time = models.TimeField(blank=True, null=True)
+    end_date = models.DateField(blank=True, null=True, help_text="End date")
+    end_time = models.TimeField(blank=True, null=True, help_text="End time")
     door_time = models.TimeField(blank=True, null=True, help_text="Doors open time")
     
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDING')
@@ -142,7 +147,22 @@ class Event(models.Model):
     def __str__(self):
         return f"{self.title} ({self.event_date.strftime('%b %d, %Y')})"
 
+    def clean(self):
+        errors = {}
+        if self.start_date and self.start_date < timezone.localdate():
+            errors['start_date'] = "Start date cannot be in the past."
+        if self.start_date and self.end_date:
+            if self.end_date < self.start_date:
+                errors['end_date'] = "End date cannot be before the start date."
+            elif self.end_date == self.start_date and self.start_time and self.end_time and self.end_time <= self.start_time:
+                errors['end_time'] = "End time must be after the start time when the event is on the same day."
+        if errors:
+            raise ValidationError(errors)
+
     def save(self, *args, **kwargs):
+        if self.start_date and self.start_time:
+            start_datetime = datetime.combine(self.start_date, self.start_time)
+            self.event_date = timezone.make_aware(start_datetime) if settings.USE_TZ else start_datetime
         if not self.slug:
             base_slug = slugify(self.title)
             slug = base_slug

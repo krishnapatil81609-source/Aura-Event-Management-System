@@ -2,6 +2,22 @@ from django import forms
 from .models import Event, Venue, TicketTier, EventReview
 
 class EventForm(forms.ModelForm):
+    start_date = forms.DateField(
+        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-input'}),
+        input_formats=['%Y-%m-%d']
+    )
+    start_time = forms.TimeField(
+        widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-input'}),
+        input_formats=['%H:%M']
+    )
+    end_date = forms.DateField(
+        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-input'}),
+        input_formats=['%Y-%m-%d']
+    )
+    end_time = forms.TimeField(
+        widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-input'}),
+        input_formats=['%H:%M']
+    )
     venue = forms.ModelChoiceField(
         queryset=Venue.objects.all(),
         required=False,
@@ -44,15 +60,6 @@ class EventForm(forms.ModelForm):
         }),
         help_text="Google Maps share link or location coordinates for attendees"
     )
-    event_date = forms.DateTimeField(
-        widget=forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-input'}),
-        input_formats=['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M']
-    )
-    end_date = forms.DateTimeField(
-        required=False,
-        widget=forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-input'}),
-        input_formats=['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M']
-    )
     door_time = forms.TimeField(
         required=False,
         widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-input'})
@@ -86,7 +93,7 @@ class EventForm(forms.ModelForm):
         model = Event
         fields = [
             'title', 'category', 'venue', 'short_description', 'description',
-            'banner_image', 'event_date', 'end_date', 'door_time',
+            'banner_image', 'start_date', 'start_time', 'end_date', 'end_time', 'door_time',
             'age_restriction', 'dress_code', 'status', 'google_maps_url'
         ]
         widgets = {
