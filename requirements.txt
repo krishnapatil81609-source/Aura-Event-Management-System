@@ -4,3 +4,4 @@ qrcode[pil]>=7.4.2
 reportlab>=3.6.12
 python-dotenv>=1.0.0
 requests>=2.31.0
+gunicorn>=21.2.0
